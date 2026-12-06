@@ -17,6 +17,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ScreenRotation
+import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,7 +91,8 @@ internal fun LevelContent() {
     val outline = MaterialTheme.colorScheme.outline
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
-            Text("将手机平放，用气泡查看横向和纵向倾角。", style = MaterialTheme.typography.titleMedium)
+            ToolHero("放平手机，一眼看懂倾斜", "气泡居中时接近水平，横向与纵向倾角实时更新。", Icons.Outlined.ScreenRotation, "本机传感器 · 无需联网")
+            Spacer(Modifier.height(12.dp))
             if (!available) Text("此设备没有可用的重力或加速度传感器", color = MaterialTheme.colorScheme.error)
             else if (!received) Text("正在等待传感器数据…")
         }
@@ -107,13 +111,13 @@ internal fun LevelContent() {
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("横向 ${String.format(Locale.ROOT, "%.1f°", dx)}", style = MaterialTheme.typography.titleLarge)
                 Text("纵向 ${String.format(Locale.ROOT, "%.1f°", dy)}", style = MaterialTheme.typography.titleLarge)
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(enabled = available && received, onClick = { zeroX = x; zeroY = y }) { Text("以当前平面校零") }
                 OutlinedButton(onClick = { zeroX = 0f; zeroY = 0f }) { Text("重置校准") }
             }
@@ -153,7 +157,7 @@ internal fun DeviceInfoContent() {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            Text("只读取系统公开信息，无需特殊权限。", style = MaterialTheme.typography.bodySmall)
+            ToolHero("了解手机的当前状态", "设备、屏幕、存储和电池集中查看，只读取系统公开信息。", Icons.Outlined.PhoneAndroid, "本机检测 · 无需特殊权限")
             TextButton(onClick = { refresh++ }) { Text("刷新读数") }
         }
         sections.forEach { (title, values) -> item {

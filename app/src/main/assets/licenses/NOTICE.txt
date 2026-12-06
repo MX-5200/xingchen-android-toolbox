@@ -13,4 +13,17 @@ Preview 0.3.0 retains/restores the official content-capture and CombinedBackdrop
 
 AndroidX, Compose, Kotlin, kotlinx.coroutines and Kyant shapes are used under Apache-2.0. Complete dependency and modification notices are maintained in the project's THIRD_PARTY_NOTICES.md.
 
-The Xingchen application and tool algorithms are independently implemented. No prior APK's decompiled implementation, private assets or service endpoints are included.
+The Xingchen application and tool algorithms are independently implemented. No prior APK's decompiled implementation, private assets, embedded credentials or user data are included. Public service protocols are independently implemented from research evidence.
+
+Preview 0.4.0 adds youtubedl-android library/common/ffmpeg 0.18.1 (GPL-3.0), AndroidX Media3 1.11.1 (Apache-2.0), jsoup 1.24.1 (MIT), and ZXing 3.5.4 (Apache-2.0). The combined APK is distributed subject to GPL-3.0; the independently authored Xingchen source retains its Apache-2.0 grant. Full GPL text: GPL-3.0.txt. Full jsoup license: jsoup-LICENSE.
+
+Pinned wrapper source, bundled native source and rebuilding references:
+https://github.com/yausername/youtubedl-android/tree/0.18.1
+https://github.com/yausername/youtubedl-android/blob/0.18.1/BUILD_FFMPEG.md
+https://github.com/yausername/youtubedl-android/blob/0.18.1/BUILD_PYTHON.md
+https://github.com/yt-dlp/yt-dlp
+https://github.com/androidx/media
+https://github.com/jhy/jsoup/tree/jsoup-1.24.1
+https://github.com/zxing/zxing
+
+The bundled Python runtime, FFmpeg, yt-dlp and their dependencies retain their individual upstream copyrights and licenses. Online providers are external services; their public APIs do not imply affiliation or grant rights to their content.

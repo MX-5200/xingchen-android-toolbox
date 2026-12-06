@@ -6,6 +6,14 @@ object NativeToolCatalog {
         ToolSpec(id, title, subtitle, category, emptyList(), listOf(ToolAction("open", "打开")), nativePage = true)
 
     val tools = listOf(
+        page("video_parse", "视频解析", "分享文字解析、短视频、yt-dlp、画质选择与后台下载", ToolCategory.MEDIA),
+        page("online_novel", "小说阅读", "在线搜索、章节目录、本机书架与 TXT 阅读进度", ToolCategory.READING),
+        page("video_search", "影视大全", "影视源切换、搜索、选集与内置播放器", ToolCategory.MEDIA),
+        page("online_music", "音乐播放", "在线搜索、本地导入、收藏与后台音乐播放", ToolCategory.MEDIA),
+        page("temp_mail", "临时邮箱", "Temp Mail 与 YM 双来源，生成地址、收件和批量监控", ToolCategory.NETWORK),
+        page("qr_code", "二维码", "生成文本和 Wi-Fi 二维码，从图片识别二维码与条码", ToolCategory.IMAGE),
+        page("file_hash", "文件校验", "流式计算 SHA-256、MD5，比较参考值并校验下载文件", ToolCategory.OFFICE),
+        page("audio_extract", "视频提取音频", "从本机视频无损提取 AAC 音轨，保存或分享 M4A", ToolCategory.MEDIA),
         page("image_compress", "图片压缩", "选照片、调整尺寸与 JPEG 质量，预览后保存或分享", ToolCategory.IMAGE),
         page("image_stitch", "图片拼接", "多图排序，横拼或竖拼，调整间距后导出", ToolCategory.IMAGE),
         page("image_watermark", "图片水印", "给照片添加重复文字水印，另存新图片", ToolCategory.IMAGE),

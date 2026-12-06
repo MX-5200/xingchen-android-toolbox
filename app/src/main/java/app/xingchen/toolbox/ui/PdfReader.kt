@@ -8,6 +8,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -66,9 +68,11 @@ internal fun PdfReaderContent() {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Button(onClick = { picker.launch(arrayOf("application/pdf")) }, enabled = !busy) { Text("打开本机 PDF") }
-            if (name.isNotBlank()) Text(name, style = MaterialTheme.typography.titleMedium)
-            Text("逐页阅读，支持将当前页导出为图片；本版不包含文字检索、OCR 或密码解锁。", style = MaterialTheme.typography.bodySmall)
+            ToolHero("随手打开，清晰阅读", "从手机选择 PDF，逐页查看，需要时把当前页保存成图片。", Icons.Outlined.PictureAsPdf, "本机文档 · 原文件保留")
+            Spacer(Modifier.height(14.dp))
+            Button(onClick = { picker.launch(arrayOf("application/pdf")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("打开本机 PDF") }
+            if (name.isNotBlank()) Text(name, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium)
+            Text("逐页阅读，支持将当前页导出为图片；本版不包含文字检索、OCR 或密码解锁。", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (loading || exporting) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         message?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }

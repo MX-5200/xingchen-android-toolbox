@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -74,9 +76,11 @@ internal fun MediaToolContent(tool: ToolSpec) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
+            ToolHero(tool.title, tool.subtitle, Icons.Outlined.Image, "选择图片  →  调整参数  →  保存结果")
+            Spacer(Modifier.height(12.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(tool.subtitle)
+                    Text("01  添加图片", style = MaterialTheme.typography.titleMedium)
                     Text("所有处理在本机完成；原文件保留，输出另存。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(enabled = !busy, onClick = { picker.launch(arrayOf("image/*")) }) {
                         Text(if (sources.isEmpty()) "选择${if (single) "一张图片" else "多张图片"}" else "重新选择（已选 ${sources.size} 张）")
@@ -106,7 +110,7 @@ internal fun MediaToolContent(tool: ToolSpec) {
                     Text("JPEG 质量：${quality.toInt()}%")
                     Slider(value = quality, onValueChange = { quality = it; invalidate() }, enabled = !busy, valueRange = 20f..100f)
                     Text("最长边")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(1280, 1920, 2560).forEach { edge ->
                             FilterChip(selected = maxEdge == edge, enabled = !busy,
                                 onClick = { maxEdge = edge; invalidate() }, label = { Text("$edge px") })

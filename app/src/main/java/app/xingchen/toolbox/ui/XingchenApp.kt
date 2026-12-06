@@ -357,8 +357,8 @@ fun XingchenApp() {
         )
     }
     if (showPrivacyDialog) InfoDialog(
-        title = "离线与隐私",
-        body = "星辰不请求互联网、账号或全盘存储权限。图片和文档由你通过系统选择器授权，处理在本机完成，原文件不修改；结果只有你点击保存或分享才会交给外部应用。便签、待办、抽签、打卡、课表和记账保存在应用私有数据中，卸载会清除；便签和待办支持导出备份，其余四项暂不提供备份。图片导出会重新编码，不保留原照片元数据。",
+        title = "数据与隐私",
+        body = "本机计算、图片处理、文档和个人记录在手机完成，不上传。小说、影视、音乐、视频解析和临时邮箱需要联网，请求直接发往你选择的来源；下载引擎更新会访问 GitHub。邮箱地址及收件内容属于第三方邮箱服务，临时邮箱不适合接收重要账号资料。应用不提供账号登录，不请求全盘存储权限；文件由系统选择器授权。记录、书架、收藏和下载保存在应用私有数据中，卸载会清除，请先导出需要保留的内容。邮件历史在本机使用 Android Keystore 加密；只有点击刷新、收件或开启自动刷新时才向邮箱来源请求。分享、另存和其他外部操作由你主动发起。",
         onDismiss = { showPrivacyDialog = false }
     )
     if (showLicenseDialog) {
@@ -411,10 +411,12 @@ private fun HomeScreen(
 ) {
     val matches = remember(search) { ToolCatalog.tools.filter { it.matches(search) } }
     val daily = remember { listOf("notes", "todo", "habit_tracker", "timetable", "ledger", "draw_lots").mapNotNull(ToolCatalog::find) }
-    val media = remember { listOf("image_compress", "image_stitch", "image_watermark", "image_split", "pdf_images", "pdf_viewer").mapNotNull(ToolCatalog::find) }
+    val media = remember { listOf("image_compress", "qr_code", "image_stitch", "image_watermark", "pdf_images", "pdf_viewer").mapNotNull(ToolCatalog::find) }
+    val entertainment = remember { listOf("video_parse", "online_novel", "video_search", "online_music").mapNotNull(ToolCatalog::find) }
+    val utilities = remember { listOf("temp_mail", "file_hash", "audio_extract", "stopwatch").mapNotNull(ToolCatalog::find) }
     val density = LocalDensity.current
     val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val columns = if (windowWidth < 380.dp || density.fontScale > 1.3f) 1 else 2
+    val columns = if (windowWidth < 330.dp || density.fontScale > 1.4f) 1 else 2
     val recent = remember(recentIds) { recentIds.mapNotNull(ToolCatalog::find) }
     LazyColumn(
         state = listState,
@@ -426,12 +428,12 @@ private fun HomeScreen(
             GlassCard(Modifier.fillMaxWidth().padding(horizontal = 20.dp), shape = RoundedCornerShape(28.dp), tint = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("日常有解，尽在星辰", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text("小工具，大用处", fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
-                    Text("${ToolCatalog.tools.size} 项实用工具 · 离线即用", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("随手打开，生活有解", fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
+                    Text("${ToolCatalog.tools.size} 项工具 · 记录、创作与影音阅读", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
-                    SearchField(value = search, onValueChange = onSearchChange, placeholder = "搜索打卡、课表、记账、图片…")
+                    SearchField(value = search, onValueChange = onSearchChange, placeholder = "搜索视频、小说、邮箱、打卡…")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("全部", ToolCategory.IMAGE.label, ToolCategory.OFFICE.label, ToolCategory.DEVICE.label).forEach { category ->
+                        listOf("全部", ToolCategory.MEDIA.label, ToolCategory.READING.label, ToolCategory.OFFICE.label, ToolCategory.IMAGE.label).forEach { category ->
                             AssistChip(onClick = { onBrowse(category) }, label = { Text(if (category == "全部") "全部工具" else category) })
                         }
                     }
@@ -443,6 +445,10 @@ private fun HomeScreen(
             if (matches.isEmpty()) item { Text("没有找到相关工具，换个关键词试试", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) }
             items(matches, key = { "search_${it.id}" }) { tool -> ToolListRow(tool, tool.id in favoriteIds, onOpenTool, onFavorite) }
         } else {
+            item { SectionHeader("影音与阅读", "搜索 · 阅读 · 播放 · 保存") }
+            items(entertainment.chunked(columns), key = { "entertainment_${it.first().id}" }) { row ->
+                FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
+            }
             item { SectionHeader("最近使用", if (recent.isEmpty()) "还没有记录" else "按时间排序") }
             if (recent.isEmpty()) {
                 item { EmptyRecentCard(Modifier.padding(horizontal = 20.dp)) }
@@ -451,6 +457,10 @@ private fun HomeScreen(
             }
             item { SectionHeader("日常记录", "便签 · 打卡 · 课表 · 记账") }
             items(daily.chunked(columns), key = { "daily_${it.first().id}" }) { row ->
+                FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
+            }
+            item { SectionHeader("随手工具", "邮箱 · 校验 · 音频 · 秒表") }
+            items(utilities.chunked(columns), key = { "utilities_${it.first().id}" }) { row ->
                 FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
             }
             item { SectionHeader("图片与文档", "选择文件 · 处理 · 导出") }
@@ -619,7 +629,7 @@ private fun MineScreen(
         }
         item {
             SettingsCard(Modifier.padding(horizontal = 20.dp)) {
-                SettingsRow(Icons.Outlined.Shield, "离线与隐私", "所有处理留在本机", onClick = onPrivacy)
+                SettingsRow(Icons.Outlined.Shield, "数据与隐私", "本机处理与联网来源说明", onClick = onPrivacy)
                 HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
                 SettingsRow(Icons.Outlined.Info, "开源许可", "Backdrop 与第三方声明", onClick = onLicense)
             }
@@ -631,7 +641,7 @@ private fun MineScreen(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text("星辰工具箱", fontWeight = FontWeight.SemiBold)
-                        Text("${ToolCatalog.tools.size} 项离线工具 · v${app.xingchen.toolbox.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${ToolCatalog.tools.size} 项实用工具 · v${app.xingchen.toolbox.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -710,7 +720,7 @@ private fun FeaturedToolCard(tool: ToolSpec, favorite: Boolean, onOpen: (String)
 
 @Composable
 private fun ToolIconBadge(tool: ToolSpec, compact: Boolean = false) {
-    val tint = when (tool.category) { ToolCategory.CALCULATE -> MaterialTheme.colorScheme.primary; ToolCategory.CONVERT -> MaterialTheme.colorScheme.secondary; ToolCategory.TEXT -> MaterialTheme.colorScheme.tertiary; ToolCategory.DEVELOP -> Color(0xFFDA7B40); ToolCategory.TIME -> Color(0xFF8A70E8); ToolCategory.OFFICE -> MaterialTheme.colorScheme.primary; ToolCategory.IMAGE -> MaterialTheme.colorScheme.tertiary; ToolCategory.DEVICE -> MaterialTheme.colorScheme.secondary }
+    val tint = when (tool.category) { ToolCategory.CALCULATE -> MaterialTheme.colorScheme.primary; ToolCategory.CONVERT -> MaterialTheme.colorScheme.secondary; ToolCategory.TEXT -> MaterialTheme.colorScheme.tertiary; ToolCategory.DEVELOP -> Color(0xFFDA7B40); ToolCategory.TIME -> Color(0xFF8A70E8); ToolCategory.OFFICE -> MaterialTheme.colorScheme.primary; ToolCategory.IMAGE -> MaterialTheme.colorScheme.tertiary; ToolCategory.DEVICE -> MaterialTheme.colorScheme.secondary; ToolCategory.MEDIA -> MaterialTheme.colorScheme.tertiary; ToolCategory.READING -> MaterialTheme.colorScheme.secondary; ToolCategory.NETWORK -> MaterialTheme.colorScheme.primary }
     Surface(shape = RoundedCornerShape(if (compact) 12.dp else 14.dp), color = tint.copy(alpha = .13f)) {
         Icon(toolIcon(tool.id, tool.category), null, tint = tint, modifier = Modifier.padding(if (compact) 9.dp else 11.dp).size(if (compact) 22.dp else 24.dp))
     }
@@ -795,9 +805,7 @@ private fun ToolDetailScreen(
         ) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { ToolIconBadge(tool); Spacer(Modifier.width(12.dp)); Column { Text(tool.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold); Text(tool.category.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) } }
-                    Spacer(Modifier.height(8.dp))
-                    Text(tool.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ToolHero(tool.title, tool.subtitle, toolIcon(tool.id, tool.category), "${tool.category.label} · 本机计算")
                 }
             }
             if (tool.actions.size > 1) item {
@@ -965,7 +973,11 @@ private fun InfoDialog(title: String, body: String, onDismiss: () -> Unit) {
 @Composable
 private fun rememberLicenseText(): String {
     val context = LocalContext.current
-    return remember { runCatching { context.assets.open("licenses/Backdrop-LICENSE.txt").bufferedReader().use { it.readText() } + "\n\n" + context.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() } }.getOrElse { "液态玻璃组件许可文件暂未找到。" } }
+    return remember { runCatching {
+        listOf("Backdrop-LICENSE.txt", "NOTICE.txt", "GPL-3.0.txt", "jsoup-LICENSE").joinToString("\n\n────────\n\n") { name ->
+            "$name\n\n" + context.assets.open("licenses/$name").bufferedReader().use { it.readText() }
+        }
+    }.getOrElse { "部分许可文件暂未找到，请查看源码中的第三方声明。" } }
 }
 
 private fun ToolSpec.matches(query: String): Boolean = query.trim().split(Regex("\\s+")).all { word ->

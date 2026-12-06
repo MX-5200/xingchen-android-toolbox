@@ -55,4 +55,20 @@ This project uses these libraries through Gradle; they are not copied applicatio
 
 Android platform APIs are supplied by the operating system and are not an embedded Android framework distribution. Build tools and SDKs remain local build dependencies and are not included in the repository or app source archive.
 
-The independent Xingchen application does not incorporate another application's decompiled code, private assets, service endpoints or user data.
+The independent Xingchen application does not incorporate another application's decompiled implementation, private assets, embedded credentials or user data. Public service host names and request/response contracts were researched from public pages and the saved reference documentation, then independently implemented.
+
+## Online and media components added in 0.4.0
+
+| Component | Version | License / source |
+| --- | --- | --- |
+| youtubedl-android library + common + ffmpeg | 0.18.1, commit `d725d5c9a18c3a99a13ee0308bf78275dc310760` | GPL-3.0; [fixed source](https://github.com/yausername/youtubedl-android/tree/d725d5c9a18c3a99a13ee0308bf78275dc310760), [complete GPL text](licenses/GPL-3.0.txt) |
+| yt-dlp bundled by that wrapper | bundled upstream build; runtime updates are optional | Unlicense for its own Python source; bundled dependencies retain their own licenses; [source](https://github.com/yt-dlp/yt-dlp) |
+| CPython + native runtime libraries bundled by the wrapper | selected by upstream 0.18.1 artifacts | PSF and individual native-library licenses; [upstream native build instructions](https://github.com/yausername/youtubedl-android/blob/0.18.1/BUILD_PYTHON.md) |
+| FFmpeg/native dependencies bundled by the wrapper | selected by upstream 0.18.1 artifacts | GPL/LGPL and dependency notices apply to the actual build; [upstream build instructions](https://github.com/yausername/youtubedl-android/blob/0.18.1/BUILD_FFMPEG.md), [FFmpeg source](https://ffmpeg.org/download.html) |
+| AndroidX Media3 (ExoPlayer, HLS, DASH, session, UI) | 1.11.1 | Apache-2.0; [source](https://github.com/androidx/media) |
+| jsoup | 1.24.1 | MIT; [complete embedded license](licenses/jsoup-LICENSE), [source](https://github.com/jhy/jsoup/tree/jsoup-1.24.1) |
+| ZXing core | 3.5.4 | Apache-2.0; [source](https://github.com/zxing/zxing) |
+
+The independently authored Xingchen source retains its Apache-2.0 grant. The distributed APK incorporates GPL-3.0 components, so the combined binary is distributed under GPL-3.0 terms; do not describe the combined APK as Apache-only. This is a source-available build with no technical restriction on replacing or rebuilding its dependencies. The Gradle coordinates are pinned and the project build scripts are supplied with the source archive. Unmodified dependency sources and native rebuilding instructions are available at the upstream references above. The GPL and jsoup license texts are also bundled in the APK and exposed by the in-app license screen.
+
+No public content service is affiliated with or operated by Xingchen. A service returning an item does not grant a separate content license. The application does not embed login cookies, paid access keys, the reference APK's private cryptographic material, or a proxy for bypassing source authentication. The original reference application's name and assets are not redistributed.

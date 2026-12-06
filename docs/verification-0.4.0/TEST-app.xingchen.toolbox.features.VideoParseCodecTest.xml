@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.VideoParseCodecTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T09:29:34.961Z" hostname="localhost" time="0.009">
+  <properties/>
+  <testcase name="rootDrmFlagCannotFallBackToDirectMedia" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.001"/>
+  <testcase name="downloadedLinksNeverPermitLocalFilesOrEmbeddedCredentials" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.0"/>
+  <testcase name="playlistsAndMetadataWithoutMediaFailClearly" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.001"/>
+  <testcase name="shareTextExtractsHttpLinkWithoutChinesePunctuation" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.001"/>
+  <testcase name="dashFormatsKeepAudioAndVideoSeparateForCorrectMergeSelection" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.002"/>
+  <testcase name="remoteHeadersCannotInjectNewLinesOrStoredCredentials" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.0"/>
+  <testcase name="drmAndLocalFormatUrlsAreExcluded" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.001"/>
+  <testcase name="douyinSharePageSupportsBothVideosAndOriginalImageLists" classname="app.xingchen.toolbox.features.VideoParseCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

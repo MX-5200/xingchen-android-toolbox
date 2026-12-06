@@ -48,10 +48,26 @@ import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.MarkEmailUnread
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.xingchen.toolbox.tools.ToolCategory
 
 fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
+    "video_parse" -> Icons.Outlined.VideoLibrary
+    "video_search" -> Icons.Outlined.Movie
+    "online_novel" -> Icons.Outlined.MenuBook
+    "online_music" -> Icons.Outlined.LibraryMusic
+    "temp_mail" -> Icons.Outlined.MarkEmailUnread
+    "qr_code" -> Icons.Outlined.QrCode2
+    "file_hash" -> Icons.Outlined.FactCheck
+    "audio_extract" -> Icons.Outlined.AudioFile
     "notes" -> Icons.Outlined.NoteAlt
     "todo" -> Icons.Outlined.Checklist
     "draw_lots" -> Icons.Outlined.Shuffle
@@ -104,6 +120,9 @@ fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     else -> when (category) {
         ToolCategory.IMAGE -> Icons.Outlined.Image
         ToolCategory.OFFICE -> Icons.Outlined.NoteAlt
+        ToolCategory.MEDIA -> Icons.Outlined.VideoLibrary
+        ToolCategory.READING -> Icons.Outlined.MenuBook
+        ToolCategory.NETWORK -> Icons.Outlined.Public
         ToolCategory.DEVICE -> Icons.Outlined.PhoneAndroid
         ToolCategory.CALCULATE -> Icons.Outlined.Functions
         ToolCategory.CONVERT -> Icons.Outlined.SwapHoriz

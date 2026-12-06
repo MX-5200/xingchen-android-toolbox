@@ -1,0 +1,226 @@
+{
+  "verified_at": "2026-12-06T09:35:27.697881+00:00",
+  "environment": "Android-hosted ARM64 Ubuntu/proot, JDK 21; no device runtime claim",
+  "apk_bytes": 112661754,
+  "apk_sha256": "240b35693215d98a51f7010ce46c4bb64009637ab70ca635f6d262700cebbfa8",
+  "frozen_inputs": 104,
+  "tests": [
+    {
+      "name": "app.xingchen.toolbox.features.ContentCodecTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.DrawLotsCodecTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.ExtendedToolEngineTest",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.HabitCodecTest",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.LedgerCodecTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.MediaLayoutTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.NotebookCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.TempMailCodecTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.TimetableCodecTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.ToolEngineTest",
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.UtilityEngineTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.VideoDownloadRulesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.VideoParseCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "lint": {
+    "Warning": 28,
+    "Hint": 1
+  },
+  "test_totals": {
+    "tests": 328,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint_ids": {
+    "NewerVersionAvailable": 2,
+    "LocalContextResourcesRead": 1,
+    "ModifierParameter": 1,
+    "ExportedService": 1,
+    "ObsoleteSdkInt": 1,
+    "StaticFieldLeak": 1,
+    "AutoboxingStateCreation": 1,
+    "UseKtx": 21
+  },
+  "zip_crc_passed": true,
+  "dex_count": 1,
+  "native_libraries": {
+    "lib/arm64-v8a/libandroidx.graphics.path.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/arm64-v8a/libffmpeg.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/arm64-v8a/libffmpeg.zip.so": null,
+    "lib/arm64-v8a/libffprobe.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/arm64-v8a/libpython.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/arm64-v8a/libpython.zip.so": null,
+    "lib/arm64-v8a/libqjs.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/x86_64/libandroidx.graphics.path.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/x86_64/libffmpeg.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/x86_64/libffmpeg.zip.so": null,
+    "lib/x86_64/libffprobe.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/x86_64/libpython.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    },
+    "lib/x86_64/libpython.zip.so": null,
+    "lib/x86_64/libqjs.so": {
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "load_alignment_at_least_16k": true
+    }
+  },
+  "abis": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "embedded_license_bytes": {
+    "Backdrop-LICENSE.txt": 10750,
+    "GPL-3.0.txt": 35149,
+    "jsoup-LICENSE": 1102,
+    "NOTICE.txt": 2826
+  }
+}

@@ -2,6 +2,9 @@ package app.xingchen.toolbox.tools
 
 enum class ToolCategory(val label: String) {
     OFFICE("效率办公"),
+    MEDIA("影音娱乐"),
+    READING("阅读书房"),
+    NETWORK("网络工具"),
     IMAGE("图片处理"),
     DEVICE("手机检测"),
     CALCULATE("实用计算"),

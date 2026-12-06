@@ -14,8 +14,9 @@ android {
         applicationId = "app.xingchen.toolbox"
         minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3.0-preview"
+        versionCode = 4
+        versionName = "0.4.0-preview"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         androidResources.localeFilters += arrayOf("zh", "en")
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -35,7 +36,10 @@ android {
             matchingFallbacks += listOf("release")
         }
     }
-    packaging.resources.excludes += arrayOf("META-INF/AL2.0", "META-INF/LGPL2.1")
+    packaging {
+        jniLibs.useLegacyPackaging = true
+        resources.excludes += arrayOf("META-INF/AL2.0", "META-INF/LGPL2.1")
+    }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 
@@ -52,6 +56,15 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("io.github.kyant0:backdrop:2.0.2")
     implementation("io.github.kyant0:shapes:1.2.1")
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.11.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
+    implementation("androidx.media3:media3-ui:1.11.1")
+    implementation("androidx.media3:media3-session:1.11.1")
+    implementation("org.jsoup:jsoup:1.24.1")
+    implementation("com.google.zxing:core:3.5.4")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
 }
