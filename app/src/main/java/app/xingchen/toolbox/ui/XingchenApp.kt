@@ -402,7 +402,7 @@ private fun HomeScreen(
     onFavorite: (String) -> Unit
 ) {
     val matches = remember(search) { ToolCatalog.tools.filter { it.matches(search) } }
-    val picks = remember { listOf("image_compress", "image_stitch", "pdf_images", "notes", "todo", "pdf_viewer").mapNotNull(ToolCatalog::find) }
+    val picks = remember { listOf("image_compress", "image_stitch", "pdf_images", "notes", "todo", "draw_lots", "pdf_viewer").mapNotNull(ToolCatalog::find) }
     val recent = remember(recentIds) { recentIds.mapNotNull(ToolCatalog::find) }
     LazyColumn(
         state = listState,

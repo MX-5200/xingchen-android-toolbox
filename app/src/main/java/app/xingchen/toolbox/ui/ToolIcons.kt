@@ -53,6 +53,7 @@ import app.xingchen.toolbox.tools.ToolCategory
 fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     "notes" -> Icons.Outlined.NoteAlt
     "todo" -> Icons.Outlined.Checklist
+    "draw_lots" -> Icons.Outlined.Shuffle
     "pdf_images", "pdf_viewer" -> Icons.Outlined.PictureAsPdf
     "stopwatch" -> Icons.Outlined.Timer
     "scoreboard" -> Icons.Outlined.SportsScore

@@ -1,0 +1,67 @@
+{
+  "command": "./scripts/build-local.sh -Pandroid.builder.sdkDownload=false :app:testDebugUnitTest :app:assemblePreview :app:lintPreview",
+  "build_result": "BUILD SUCCESSFUL in 3m 33s",
+  "task_counts": {
+    "total": 81,
+    "executed": 21,
+    "from_cache": 1,
+    "up_to_date": 59
+  },
+  "suites": [
+    {
+      "name": "app.xingchen.toolbox.features.NotebookCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.DrawLotsCodecTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.ExtendedToolEngineTest",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.MediaLayoutTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.ToolEngineTest",
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 142,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 16
+  },
+  "apk": {
+    "path": "app/build/outputs/apk/preview/app-preview.apk",
+    "bytes": 2720046,
+    "sha256": "b954de90ee53f24dd650e002e15aaf5eee135211c1e0c78ef864e3bac1bb18f2",
+    "zip_crc": "passed",
+    "dex_count": 1
+  },
+  "changed_source_files": 8,
+  "changed_source_timestamps_before_apk": true,
+  "scope": "Post-v0.3.0 workspace only; no release upload or device execution verified."
+}

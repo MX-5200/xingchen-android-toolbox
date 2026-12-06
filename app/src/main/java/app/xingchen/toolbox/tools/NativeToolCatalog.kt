@@ -14,6 +14,7 @@ object NativeToolCatalog {
         page("pdf_viewer", "PDF 阅读", "打开本机 PDF，逐页阅读并导出当前页 PNG", ToolCategory.OFFICE),
         page("notes", "便签", "本机保存、搜索、置顶、编辑、归档和导出", ToolCategory.OFFICE),
         page("todo", "待办清单", "保存任务、完成和重新打开，归档及导出备份", ToolCategory.OFFICE),
+        page("draw_lots", "抽签", "维护候选名单，随机抽取并保存最近结果", ToolCategory.OFFICE),
         page("stopwatch", "秒表", "开始、暂停、分圈和复制圈速，切后台继续计时", ToolCategory.OFFICE),
         page("scoreboard", "计分板", "自定义双方名称、加减分、撤销和新一局", ToolCategory.OFFICE),
         page("spirit_level", "水平仪", "实时横纵倾角、气泡水平与当前平面校准", ToolCategory.DEVICE),

@@ -1,0 +1,8 @@
+2bf83d58eef312554c1ec8c69f63a5acd0811d8ca1cc3657f346ab7e8165eb50  app/src/main/java/app/xingchen/toolbox/features/DrawLotsCodec.kt
+91f0f7335311c7d200171ce5d577920560343cb8381f0a2035b1fd178e19a835  app/src/main/java/app/xingchen/toolbox/features/DrawLotsStore.kt
+5a69bd9410f63d0929568f77558c61c6565b89e53164e2eda59655d90b3826a1  app/src/main/java/app/xingchen/toolbox/ui/DrawLotsTools.kt
+66220b94642200e13db98ba99b420324d0eef24a8857cf50669b445864e05497  app/src/main/java/app/xingchen/toolbox/ui/NativeToolScreen.kt
+a6da32881878241236f36d33b9b498a06f63646ffbf3f59d0e1d25f1ee929937  app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt
+15edbc7f66e16864bd9b8bdc6c00e2a761224d4e832bb1a21ed6e23b98f1bec1  app/src/main/java/app/xingchen/toolbox/ui/XingchenApp.kt
+27944e8b2cac4639d26054b2770d91d2fda330cc9b203d2167c2dfaa27698b6e  app/src/main/java/app/xingchen/toolbox/tools/NativeToolCatalog.kt
+9619b405d882695304ebbbcae68c835724b66e7bf49c035e998ac07276fa283a  app/src/test/java/app/xingchen/toolbox/features/DrawLotsCodecTest.kt

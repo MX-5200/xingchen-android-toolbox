@@ -38,6 +38,7 @@ internal fun NativeToolScreen(
                     "image_compress", "image_stitch", "image_watermark", "image_split", "pdf_images" -> MediaToolContent(tool)
                     "pdf_viewer" -> PdfReaderContent()
                     "notes", "todo" -> NotebookContent(tool.id)
+                    "draw_lots" -> DrawLotsContent()
                     "stopwatch" -> StopwatchContent()
                     "scoreboard" -> ScoreboardContent()
                     "spirit_level" -> LevelContent()

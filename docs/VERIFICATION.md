@@ -107,4 +107,14 @@ da54cac0d43329cf028ed418bfbd495ab82d814b264b403b62b1a0f2d8b2205a
 - [冻结构建输入哈希](verification-0.3.0/source-sha256.txt)
 - [最终源码一致性检查](verification-0.3.0/source-consistency.txt)
 
-源码包包含以上证据、工程、构建说明和第三方许可，不包含 SDK、构建缓存、Git 元数据、签名私钥或原 APK 的私有研究材料。本次是本地交付，GitHub 未上传，不代表正式发布。
+源码包包含以上证据、工程、构建说明和第三方许可，不包含 SDK、构建缓存、Git 元数据、签名私钥或原 APK 的私有研究材料。
+
+## GitHub 发布核验
+
+2026-12-06 通过无需登录的 GitHub API 核验：[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)已发布 [v0.3.0-preview](https://github.com/MX-5200/xingchen-android-toolbox/releases/tag/v0.3.0-preview)，状态 `draft=false`、`prerelease=true`。附件均为 `uploaded`：
+
+- `xingchen-0.3.0-preview.apk`：2,687,278 字节；API 返回的 SHA-256 与本记录上方 APK SHA-256 一致。
+- `xingchen-0.3.0-source.zip`：231,926 字节，包含本版验证证据。
+- `SHA256SUMS`：185 字节，记录 APK 与源码 ZIP 校验和。
+
+此处核验依据为 [Release API](https://api.github.com/repos/MX-5200/xingchen-android-toolbox/releases/tags/v0.3.0-preview)。当前工作区新增抽签等后续改动尚未进入该 tag 或 Release，不沿用旧版构建结果证明新增功能通过。发布后的实际构建与 142 项测试结果见[抽签开发验证](VERIFICATION-DRAW-LOTS.md)。
