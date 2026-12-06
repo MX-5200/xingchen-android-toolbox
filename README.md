@@ -1,6 +1,7 @@
 # 星辰 · Xingchen
-
+（信息可能非最新，请以实际文件为准。）
 原生 Kotlin + Jetpack Compose Android 离线工具箱。当前版本为 **0.3.0-preview**，要求 **Android 13 / API 33 及以上**。
+（当前为离线工具箱，后续可能会增加在线功能）
 
 本版按此前工具箱规划增加图片、文档、便签待办与设备功能，并恢复 Kyant0/AndroidLiquidGlass 官方示例的完整光学和交互链路。当前目录为 12 个原生工具工作流及原有 48 个计算/文本工具；目录数量不代表全部规划或真机验收已完成。
 
@@ -58,11 +59,5 @@ sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
 `preview` 从 release 配置派生，启用 R8/资源裁剪并使用本机预览证书；它不是正式发布签名。优化安装包位于 `app/build/outputs/apk/preview/app-preview.apk`。SDK 37.2 是编译版本，最低安装版本仍为 API 33。
 
 手机 ARM64 Ubuntu/proot 环境使用 `./scripts/build-local.sh`；构建依赖位于工程外，可用 `XINGCHEN_BUILD_ROOT` 指定。源码包不含本地 SDK、缓存、Git 元数据或签名私钥。
-
-真实测试结果、签名和待真机核查项见[验证记录](docs/VERIFICATION.md)，具体变化见[0.3.0 记录](docs/CHANGELOG-0.3.0.md)。本地交付不代表 GitHub 已上传或在线发布。
-
 ## 来源与许可
-
-独立实现工具逻辑，不使用此前研究 APK 的反编译实现、私有素材、数据库或服务。原研究仅作为功能分类参考；本版只完成上表明确列出的基础流程，不代表 283 项原始主入口已实现。
-
 Apache License 2.0。上游复制源码保留版权、固定版本及改动声明，见[第三方声明](THIRD_PARTY_NOTICES.md)、[主许可](LICENSE)和 [Backdrop 许可](licenses/Backdrop-LICENSE.txt)。
