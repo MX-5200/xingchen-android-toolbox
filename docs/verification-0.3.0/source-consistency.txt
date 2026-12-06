@@ -1,0 +1,2 @@
+PASS: 64 frozen source/test/resource/build input hashes still match.
+PASS: all recorded build inputs were last modified no later than the final APK.

@@ -1,0 +1,130 @@
+/root/workspace/xingchen/app/build.gradle.kts:52: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/workspace/xingchen/app/build.gradle.kts:56: Warning: A newer version of org.json:json than 20250517 is available: 20260814 [NewerVersionAvailable]
+    testImplementation("org.json:json:20250517")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/DeviceTools.kt:145: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+            "当前显示区域" to listOf("应用区域" to "${view.width} × ${view.height} px", "密度" to "${context.resources.displayMetrics.densityDpi} dpi",
+                                                                                         ~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "LocalContextResourcesRead":
+   Changes to the Configuration object will not cause
+   LocalContext.current.resources reads to be invalidated, so calls to APIs
+   such as Resources.getString() will not be updated when the Configuration
+   changes. Instead, use LocalResources.current to retrieve the Resources -
+   this will invalidate callers when the Configuration changes, to ensure that
+   these calls reflect the latest values.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/root/workspace/xingchen/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 33. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/features/MediaEngine.kt:228: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888).also {
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/features/NotebookStore.kt:32: Warning: Use the KTX extension function SQLiteDatabase.transaction instead? [UseKtx]
+        db.beginTransaction()
+        ~~~~~~~~~~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/features/NotebookStore.kt:49: Warning: Use the KTX extension function SQLiteDatabase.transaction instead? [UseKtx]
+        db.beginTransaction()
+        ~~~~~~~~~~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:14: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) = prefs.edit().putBoolean(KEY_GLASS, value).apply()
+                     ~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:18: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) = prefs.edit().putFloat(KEY_TRANSPARENCY, if (value.isFinite()) value.coerceIn(0f, 1f) else 0.55f).apply()
+                     ~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:22: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) = prefs.edit().putBoolean(KEY_REDUCE_MOTION, value).apply()
+                     ~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:26: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) = prefs.edit().putBoolean(KEY_HAPTICS, value).apply()
+                     ~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:32: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
+                     ~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:41: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putStringSet(KEY_FAVORITES, ids).apply()
+        ~~~~~~~~~~~~
+/root/workspace/xingchen/app/src/main/java/app/xingchen/toolbox/ui/Preferences.kt:49: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putString(KEY_RECENT, ids.joinToString("|")).apply()
+        ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 14 warnings

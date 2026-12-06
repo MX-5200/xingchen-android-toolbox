@@ -1,0 +1,46 @@
+{
+  "apkBytes": 2687278,
+  "sha256": "da54cac0d43329cf028ed418bfbd495ab82d814b264b403b62b1a0f2d8b2205a",
+  "dexCount": 1,
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "tests": 132,
+  "suites": [
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "app.xingchen.toolbox.features.NotebookCodecTest",
+      "timestamp": "2026-12-06T04:04:39.925Z"
+    },
+    {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "app.xingchen.toolbox.tools.ExtendedToolEngineTest",
+      "timestamp": "2026-12-06T04:04:40.432Z"
+    },
+    {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "app.xingchen.toolbox.tools.MediaLayoutTest",
+      "timestamp": "2026-12-06T04:04:40.666Z"
+    },
+    {
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "app.xingchen.toolbox.tools.ToolEngineTest",
+      "timestamp": "2026-12-06T04:04:40.823Z"
+    }
+  ]
+}

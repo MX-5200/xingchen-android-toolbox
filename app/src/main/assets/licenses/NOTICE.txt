@@ -1,0 +1,16 @@
+星辰 · Xingchen
+
+This application includes the AndroidLiquidGlass / Backdrop library and official sample components by Kyant, used under the Apache License, Version 2.0.
+
+Project: https://github.com/Kyant0/AndroidLiquidGlass
+Version: 2.0.2
+Source commit: e09a0cb02de6d566c9de0070fcd3329d759ea005
+Full license: Backdrop-LICENSE.txt in this directory.
+
+Copied sample controls: LiquidBottomTabs, LiquidBottomTab, LiquidButton, LiquidToggle, LiquidSlider, DampedDragAnimation, InteractiveHighlight, DragGestureInspector; the Android awaitFrame helper is adapted from the upstream expect/actual pair.
+
+Preview 0.3.0 retains/restores the official content-capture and CombinedBackdrop chain, full refraction and dispersion, press expansion, velocity deformation, elastic dragging, touch-following shader highlight, shadows and dynamic track/lens effects. It supersedes 0.2.0's background-only fixed-lens rewrite. Xingchen adaptations: attribution; host light/dark theme; layout-coordinate placement; current callbacks/dimensions/RTL; cancel-safe gestures and release jobs; single switch semantics; adjustable surface-only transparency and opt-in reduced motion. App cards use a separate opaque scene to avoid recursive capture. Backdrop supplies actual RuntimeShader optics. These are derived adapters, not unmodified upstream sample implementations.
+
+AndroidX, Compose, Kotlin, kotlinx.coroutines and Kyant shapes are used under Apache-2.0. Complete dependency and modification notices are maintained in the project's THIRD_PARTY_NOTICES.md.
+
+The Xingchen application and tool algorithms are independently implemented. No prior APK's decompiled implementation, private assets or service endpoints are included.

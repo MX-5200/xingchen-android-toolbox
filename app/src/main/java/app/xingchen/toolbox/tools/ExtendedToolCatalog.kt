@@ -1,0 +1,71 @@
+package app.xingchen.toolbox.tools
+
+/** Extra offline tools; append after the original stable 28 IDs. */
+internal object ExtendedToolCatalog {
+    private fun f(id: String, label: String, hint: String = "", defaultValue: String = "",
+        multiline: Boolean = false, keyboard: FieldKeyboard = FieldKeyboard.TEXT,
+        choices: List<String> = emptyList()) = ToolField(id, label, hint, defaultValue, multiline, keyboard, choices)
+    private fun a(vararg pairs: Pair<String, String>) = pairs.map { ToolAction(it.first, it.second) }
+    private fun conversion(id: String, title: String, subtitle: String, units: List<String>, value: String, from: String, to: String) =
+        ToolSpec(id, title, subtitle, ToolCategory.CONVERT,
+            listOf(f("value", "数值", defaultValue = value, keyboard = FieldKeyboard.DECIMAL),
+                f("from", "从", defaultValue = from, choices = units), f("to", "到", defaultValue = to, choices = units)), a("convert" to "换算"))
+
+    val tools: List<ToolSpec> = listOf(
+        ToolSpec("bmi", "成人 BMI", "按身高体重计算成人 BMI；仅作参考，不作诊断", ToolCategory.CALCULATE,
+            listOf(f("height", "身高（厘米）", "成人身高 50–250 cm", "170", keyboard = FieldKeyboard.DECIMAL),
+                f("weight", "体重（千克）", "体重 10–500 kg", "65", keyboard = FieldKeyboard.DECIMAL)), a("calculate" to "计算 BMI")),
+        ToolSpec("loan", "等额本息月供", "固定年利率、按月还款；支持零利率，不含费用", ToolCategory.CALCULATE,
+            listOf(f("principal", "贷款本金（元）", "大于 0，最多 10^12 元", "300000", keyboard = FieldKeyboard.DECIMAL),
+                f("rate", "年利率（%）", "0–100；年利率除以 12 计月利率", "3.5", keyboard = FieldKeyboard.DECIMAL),
+                f("months", "还款月数", "1–1200 个整月", "360", keyboard = FieldKeyboard.NUMBER)), a("calculate" to "计算月供")),
+        ToolSpec("compound", "按年复利", "每年复利一次，固定利率；不含定投、税费与通胀", ToolCategory.CALCULATE,
+            listOf(f("principal", "初始本金（元）", "0–10^12 元", "10000", keyboard = FieldKeyboard.DECIMAL),
+                f("rate", "年收益率（%）", "-100–1000，允许负收益", "5", keyboard = FieldKeyboard.DECIMAL),
+                f("years", "完整年数", "0–500 年；终值最多 10^100", "10", keyboard = FieldKeyboard.NUMBER)), a("calculate" to "计算终值")),
+        ToolSpec("statistics", "描述统计", "均值、中位数、总体标准差；最多 10000 个数", ToolCategory.CALCULATE,
+            listOf(f("numbers", "数据", "空白、逗号或分号分隔；不支持千分位", "1, 2, 3, 4, 5", multiline = true)), a("analyze" to "统计")),
+        ToolSpec("gcd_lcm", "公约数与公倍数", "两个整数的非负 GCD / LCM，支持负数和零", ToolCategory.CALCULATE,
+            listOf(f("a", "整数 A", "最多 256 位，不含符号", "-24", keyboard = FieldKeyboard.NUMBER),
+                f("b", "整数 B", "最多 256 位，不含符号", "36", keyboard = FieldKeyboard.NUMBER)), a("calculate" to "计算 GCD / LCM")),
+        ToolSpec("fraction", "分数约分", "整数分子分母，约成最简分数并统一分母符号", ToolCategory.CALCULATE,
+            listOf(f("numerator", "分子", "最多 256 位，不含符号", "-42", keyboard = FieldKeyboard.NUMBER),
+                f("denominator", "分母", "非零整数，最多 256 位", "56", keyboard = FieldKeyboard.NUMBER)), a("simplify" to "约分")),
+        conversion("volume", "体积换算", "非负体积：立方米、升、毫升、立方英尺与两制加仑",
+            listOf("立方米", "升", "毫升", "立方厘米", "立方毫米", "立方英尺", "美制加仑", "英制加仑"), "1", "升", "毫升"),
+        conversion("storage", "数据单位换算", "非负数据量；SI 按 1000、IEC 按 1024；B 为字节",
+            listOf("bit", "B", "kB", "MB", "GB", "TB", "KiB", "MiB", "GiB", "TiB"), "1", "GiB", "MB"),
+        conversion("pressure", "压力换算", "帕、巴、大气压、毫米汞柱与 psi；保留正负号",
+            listOf("帕斯卡", "千帕", "兆帕", "巴", "毫巴", "标准大气压", "毫米汞柱", "psi"), "1", "标准大气压", "千帕"),
+        conversion("energy", "能量换算", "焦耳、热化学卡、瓦时、电子伏与 IT 英热单位",
+            listOf("焦耳", "千焦", "卡（热化学）", "千卡（热化学）", "瓦时", "千瓦时", "电子伏", "英热单位（IT）"), "1", "千瓦时", "焦耳"),
+        conversion("power", "功率换算", "瓦、千瓦、英制/公制马力与 IT BTU/h",
+            listOf("瓦", "千瓦", "兆瓦", "英制马力", "公制马力", "BTU/h（IT）"), "1", "千瓦", "瓦"),
+        conversion("angle", "角度换算", "度、弧度、周、梯度、角分与角秒；保留正负与圈数",
+            listOf("度", "弧度", "周", "梯度", "角分", "角秒"), "180", "度", "弧度"),
+        ToolSpec("text_clean", "空白整理", "整理行内空白、压缩全部空白或删除空白行", ToolCategory.TEXT,
+            listOf(f("text", "文本", defaultValue = "  星辰 \t 工具箱  \n\n  离线可用  ", multiline = true),
+                f("mode", "整理方式", defaultValue = "行内整理", choices = listOf("行内整理", "压缩全部空白", "删除空白行"))), a("clean" to "整理")),
+        ToolSpec("line_number", "行号工具", "添加或移除“1. 文本”式行首编号，最多 5000 行", ToolCategory.TEXT,
+            listOf(f("text", "文本", "空行与末尾空行也编号；去除支持 . ) 、 后接空白", "苹果\n香蕉\n星辰", multiline = true),
+                f("start", "起始行号", "仅添加时使用，1–1000000000", "1", keyboard = FieldKeyboard.NUMBER)), a("add" to "添加行号", "remove" to "去除行号")),
+        ToolSpec("html", "HTML 实体", "五种特殊字符转义；常见命名及数字实体还原，不是 HTML 解析器", ToolCategory.DEVELOP,
+            listOf(f("text", "文本", "未知命名实体保留；数字实体须有分号；仅还原一层", "<b title=\"星辰\">A&B</b>", multiline = true)), a("escape" to "实体转义", "unescape" to "实体还原")),
+        ToolSpec("utf8_hex", "UTF-8 十六进制", "文本与十六进制互转；严格拒绝无效 UTF-8", ToolCategory.DEVELOP,
+            listOf(f("text", "文本或 HEX", "HEX 可连续或在字节之间以 ASCII 空白分隔；不带 0x", "星辰😀", multiline = true)), a("encode" to "文本 → HEX", "decode" to "HEX → 文本")),
+        ToolSpec("url_parse", "URI 本地拆解", "拆出协议、主机、端口与原始组件，不访问网络", ToolCategory.DEVELOP,
+            listOf(f("url", "URI", "绝对或相对 URI，最多 8192 字符；保留百分号转义", "https://example.com:8443/path?q=%E6%98%9F%E8%BE%B0&x=1#top", multiline = true)), a("parse" to "拆解")),
+        ToolSpec("date_add", "日期加减", "按天、周、月或年加减；月末按日历规则收敛", ToolCategory.TIME,
+            listOf(f("date", "起始日期", "yyyy-MM-dd，年份 0001–9999", "2024-01-31"),
+                f("amount", "增减数量", "负数向前，范围 ±1000000", "1", keyboard = FieldKeyboard.NUMBER),
+                f("unit", "日历单位", defaultValue = "月", choices = listOf("天", "周", "月", "年"))), a("add" to "计算日期")),
+        ToolSpec("workdays", "周一至五计数", "排除开始、包含结束；不含法定节假日和调休", ToolCategory.TIME,
+            listOf(f("start", "开始日期", "yyyy-MM-dd，年份 0001–9999", "2024-03-01"),
+                f("end", "结束日期", "倒序按同一端点规则返回负数", "2024-03-08")), a("count" to "计算工作日")),
+        ToolSpec("timezone", "时区换算", "使用 ZoneId 离线规则；拒绝 DST 缺口，明确处理重叠", ToolCategory.TIME,
+            listOf(f("datetime", "源本地日期时间", "yyyy-MM-dd HH:mm[:ss]，不附偏移；年份 0001–9999", "2024-07-01 12:00:00"),
+                f("from", "源时区 ZoneId", "如 Asia/Shanghai、Europe/London、UTC", "Asia/Shanghai"),
+                f("to", "目标时区 ZoneId", "如 America/New_York、Asia/Tokyo", "America/New_York"),
+                f("overlap", "DST 重叠策略", "同一本地时间可对应两个时刻；缺口始终拒绝", "较早时刻", choices = listOf("较早时刻", "较晚时刻", "拒绝重叠"))), a("convert" to "换算时区"))
+    )
+}

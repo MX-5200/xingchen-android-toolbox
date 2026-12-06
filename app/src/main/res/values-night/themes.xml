@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Xingchen" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#91ADFF</item>
+        <item name="android:windowSplashScreenBackground">#101725</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_star</item>
+        <item name="android:windowBackground">#101725</item>
+    </style>
+</resources>
