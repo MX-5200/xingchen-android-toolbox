@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.DrawLotsCodecTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T08:08:59.160Z" hostname="localhost" time="0.102">
+  <properties/>
+  <testcase name="selectionRequiresAtLeastTwoCandidatesAndChecksRandomIndex" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.027"/>
+  <testcase name="stateRoundTripPreservesUnicodeCandidatesAndHistory" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.027"/>
+  <testcase name="rejectsDuplicateNamesIgnoringCaseAndInvalidLimits" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.021"/>
+  <testcase name="rejectsInvalidAndDuplicateHistoryRecords" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.004"/>
+  <testcase name="rejectsMalformedFormatVersionAndFieldTypes" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.002"/>
+  <testcase name="prependingHistoryKeepsNewestOneHundredRecords" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.002"/>
+  <testcase name="selectionUsesTheProvidedBoundAndReturnsTheIndexedCandidate" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.001"/>
+  <testcase name="parsesTrimmedLinesAndIgnoresBlankLines" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.0"/>
+  <testcase name="timeDecodingRejectsFractionsWrongTypesAndOverflowWithoutRounding" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.006"/>
+  <testcase name="decodeRejectsDuplicatesAndOverLimitHistoryEvenInOtherwiseValidJson" classname="app.xingchen.toolbox.features.DrawLotsCodecTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

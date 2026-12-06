@@ -30,6 +30,9 @@
 | 工具 | 当前流程与边界 |
 | --- | --- |
 | 抽签 | 编辑并保存候选名单 → 随机抽取 → 本机保留最近 100 条结果；拒绝同名候选（忽略大小写），每次独立抽取、允许重复中签 |
+| 打卡 | 新建项目、按日期打卡或补签、撤销、查看历史；连续/最长连续/累计天数统计，最多 50 个项目 |
+| 课表 | 设置学期首周（周一），按周次与星期查看课程；单双周、起止周次、上课地点与时间重叠提示 |
+| 记账 | 记录人民币收支，金额精确到分；按月查看收入、支出、结余与前五类分类汇总 |
 
 原有计算、换算、文本、开发、时间工具保留：表达式、金额、月供、统计、单位换算、Base64、JSON、摘要、随机密码、日期和时区等。算法工具表单总输入最多 6000 字符，长结果截取预览、复制尝试完整输出。
 
@@ -69,7 +72,7 @@ sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
 
 手机 ARM64 Ubuntu/proot 环境使用 `./scripts/build-local.sh`；构建依赖位于工程外，可用 `XINGCHEN_BUILD_ROOT` 指定。源码包不含本地 SDK、缓存、Git 元数据或签名私钥。
 
-真实测试结果、签名和待真机核查项见[0.3.0 发布验证](docs/VERIFICATION.md)与[抽签开发验证](docs/VERIFICATION-DRAW-LOTS.md)，发布变化见[0.3.0 记录](docs/CHANGELOG-0.3.0.md)。[公开仓库](https://github.com/MX-5200/xingchen-android-toolbox)的 `v0.3.0-preview` Release 已附 APK、源码包与 SHA256SUMS；当前工作区新增功能尚未发布到该 Release。
+真实测试结果、签名和待真机核查项见[0.3.0 发布验证](docs/VERIFICATION.md)、[抽签开发验证](docs/VERIFICATION-DRAW-LOTS.md)与[打卡课表记账验证](docs/VERIFICATION-DAILY-TOOLS.md)，发布变化见[0.3.0 记录](docs/CHANGELOG-0.3.0.md)。[公开仓库](https://github.com/MX-5200/xingchen-android-toolbox)的 `v0.3.0-preview` Release 已附 APK、源码包与 SHA256SUMS；当前工作区新增功能尚未发布到该 Release。
 
 ## 来源与许可
 

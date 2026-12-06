@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.xingchen.toolbox.tools.ToolCategory
@@ -54,6 +55,9 @@ fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     "notes" -> Icons.Outlined.NoteAlt
     "todo" -> Icons.Outlined.Checklist
     "draw_lots" -> Icons.Outlined.Shuffle
+    "habit_tracker" -> Icons.Outlined.EventAvailable
+    "timetable" -> Icons.Outlined.CalendarMonth
+    "ledger" -> Icons.Outlined.CurrencyYuan
     "pdf_images", "pdf_viewer" -> Icons.Outlined.PictureAsPdf
     "stopwatch" -> Icons.Outlined.Timer
     "scoreboard" -> Icons.Outlined.SportsScore

@@ -1,0 +1,79 @@
+{
+  "command": "./scripts/build-local.sh -Pandroid.builder.sdkDownload=false :app:testDebugUnitTest :app:assemblePreview :app:lintPreview",
+  "build_result": "BUILD SUCCESSFUL in 3m 26s",
+  "suites": [
+    {
+      "name": "app.xingchen.toolbox.features.DrawLotsCodecTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.HabitCodecTest",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.LedgerCodecTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.NotebookCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.features.TimetableCodecTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.ExtendedToolEngineTest",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.MediaLayoutTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "app.xingchen.toolbox.tools.ToolEngineTest",
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 229,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "by_severity": {
+      "Warning": 16
+    }
+  },
+  "apk": {
+    "path": "app/build/outputs/apk/preview/app-preview.apk",
+    "bytes": 2834734,
+    "sha256": "640ee82f0a13858ec9488534271542fdcecfec2a8e6c4851c234b8372e80e106"
+  },
+  "scope": "Post-v0.3.0 workspace; habit/timetable/ledger + home navigation. No release upload or device execution verified."
+}

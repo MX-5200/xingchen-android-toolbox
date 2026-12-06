@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.NotebookCodecTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-06T08:09:00.279Z" hostname="localhost" time="0.331">
+  <properties/>
+  <testcase name="rejectsInvalidDatesAndNonBooleanStatesInsteadOfCoercing" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.009"/>
+  <testcase name="entireBackupIsValidatedBeforeAListIsReturned" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.001"/>
+  <testcase name="backupRoundTripPreservesUnicodeTextAndStatesButAssignsNewIds" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.001"/>
+  <testcase name="markdownContainsTaskStateAndTextWithoutDroppingUnicode" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.003"/>
+  <testcase name="importingEmptyBackupIsAValidNoOp" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.0"/>
+  <testcase name="rejectsWrongKindVersionMissingEntriesAndMalformedJson" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.001"/>
+  <testcase name="validatesPerEntryAndAggregateLimitsInUtf8" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.01"/>
+  <testcase name="escapedBackupAtStorageLimitRemainsImportable" classname="app.xingchen.toolbox.features.NotebookCodecTest" time="0.305"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

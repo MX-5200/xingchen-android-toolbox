@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -112,6 +113,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
@@ -235,7 +238,11 @@ fun XingchenApp() {
                                 favoriteIds = favoriteIds,
                                 listState = homeState,
                                 onOpenTool = ::openTool,
-                                onFavorite = ::toggleFavorite
+                                onFavorite = ::toggleFavorite,
+                                onBrowse = { category ->
+                                    categoryName = category; toolsSearch = ""; tab = 1
+                                    scope.launch { toolsState.scrollToItem(0) }
+                                }
                             )
                             1 -> ToolsScreen(
                                 search = toolsSearch,
@@ -351,7 +358,7 @@ fun XingchenApp() {
     }
     if (showPrivacyDialog) InfoDialog(
         title = "离线与隐私",
-        body = "星辰不请求互联网、账号或全盘存储权限。图片和文档由你通过系统选择器授权，处理在本机完成，原文件不修改；结果只有你点击保存或分享才会交给外部应用。便签和待办保存在应用私有数据库，卸载会清除，请先导出备份。图片导出会重新编码，不保留原照片元数据。",
+        body = "星辰不请求互联网、账号或全盘存储权限。图片和文档由你通过系统选择器授权，处理在本机完成，原文件不修改；结果只有你点击保存或分享才会交给外部应用。便签、待办、抽签、打卡、课表和记账保存在应用私有数据中，卸载会清除；便签和待办支持导出备份，其余四项暂不提供备份。图片导出会重新编码，不保留原照片元数据。",
         onDismiss = { showPrivacyDialog = false }
     )
     if (showLicenseDialog) {
@@ -399,10 +406,15 @@ private fun HomeScreen(
     favoriteIds: Set<String>,
     listState: androidx.compose.foundation.lazy.LazyListState,
     onOpenTool: (String) -> Unit,
-    onFavorite: (String) -> Unit
+    onFavorite: (String) -> Unit,
+    onBrowse: (String) -> Unit
 ) {
     val matches = remember(search) { ToolCatalog.tools.filter { it.matches(search) } }
-    val picks = remember { listOf("image_compress", "image_stitch", "pdf_images", "notes", "todo", "draw_lots", "pdf_viewer").mapNotNull(ToolCatalog::find) }
+    val daily = remember { listOf("notes", "todo", "habit_tracker", "timetable", "ledger", "draw_lots").mapNotNull(ToolCatalog::find) }
+    val media = remember { listOf("image_compress", "image_stitch", "image_watermark", "image_split", "pdf_images", "pdf_viewer").mapNotNull(ToolCatalog::find) }
+    val density = LocalDensity.current
+    val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val columns = if (windowWidth < 380.dp || density.fontScale > 1.3f) 1 else 2
     val recent = remember(recentIds) { recentIds.mapNotNull(ToolCatalog::find) }
     LazyColumn(
         state = listState,
@@ -417,7 +429,12 @@ private fun HomeScreen(
                     Text("小工具，大用处", fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
                     Text("${ToolCatalog.tools.size} 项实用工具 · 离线即用", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
-                    SearchField(value = search, onValueChange = onSearchChange, placeholder = "搜索图片、PDF、便签、待办…")
+                    SearchField(value = search, onValueChange = onSearchChange, placeholder = "搜索打卡、课表、记账、图片…")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("全部", ToolCategory.IMAGE.label, ToolCategory.OFFICE.label, ToolCategory.DEVICE.label).forEach { category ->
+                            AssistChip(onClick = { onBrowse(category) }, label = { Text(if (category == "全部") "全部工具" else category) })
+                        }
+                    }
                 }
             }
         }
@@ -426,19 +443,24 @@ private fun HomeScreen(
             if (matches.isEmpty()) item { Text("没有找到相关工具，换个关键词试试", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) }
             items(matches, key = { "search_${it.id}" }) { tool -> ToolListRow(tool, tool.id in favoriteIds, onOpenTool, onFavorite) }
         } else {
-            item { SectionHeader("精选工具", "日常顺手 · 全部离线") }
-            items(picks.chunked(2)) { row ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { tool ->
-                        Box(Modifier.weight(1f)) { FeaturedToolCard(tool, tool.id in favoriteIds, onOpenTool, onFavorite) }
-                    }
-                }
-            }
             item { SectionHeader("最近使用", if (recent.isEmpty()) "还没有记录" else "按时间排序") }
             if (recent.isEmpty()) {
                 item { EmptyRecentCard(Modifier.padding(horizontal = 20.dp)) }
             } else {
-                items(recent, key = { "recent_${it.id}" }) { tool -> ToolListRow(tool, tool.id in favoriteIds, onOpenTool, onFavorite) }
+                items(recent.take(4), key = { "recent_${it.id}" }) { tool -> ToolListRow(tool, tool.id in favoriteIds, onOpenTool, onFavorite) }
+            }
+            item { SectionHeader("日常记录", "便签 · 打卡 · 课表 · 记账") }
+            items(daily.chunked(columns), key = { "daily_${it.first().id}" }) { row ->
+                FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
+            }
+            item { SectionHeader("图片与文档", "选择文件 · 处理 · 导出") }
+            items(media.chunked(columns), key = { "media_${it.first().id}" }) { row ->
+                FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
+            }
+            item {
+                OutlinedButton(onClick = { onBrowse("全部") }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                    Text("查看全部 ${ToolCatalog.tools.size} 项工具")
+                }
             }
         }
     }
@@ -655,9 +677,18 @@ private fun ToolListRow(tool: ToolSpec, favorite: Boolean, onOpen: (String) -> U
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(tool.title, fontWeight = FontWeight.SemiBold)
-                Text(tool.subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tool.subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { onFavorite(tool.id) }) { Icon(if (favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, "收藏", tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+@Composable
+private fun FeaturedToolRow(tools: List<ToolSpec>, favoriteIds: Set<String>, onOpen: (String) -> Unit, onFavorite: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        tools.forEach { tool ->
+            Box(Modifier.weight(1f)) { FeaturedToolCard(tool, tool.id in favoriteIds, onOpen, onFavorite) }
         }
     }
 }
@@ -671,8 +702,8 @@ private fun FeaturedToolCard(tool: ToolSpec, favorite: Boolean, onOpen: (String)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { onFavorite(tool.id) }, modifier = Modifier.size(48.dp)) { Icon(if (favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, "收藏", modifier = Modifier.size(18.dp)) }
             }
-            Text(tool.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(tool.subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tool.title, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(tool.subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 3, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -687,9 +718,8 @@ private fun ToolIconBadge(tool: ToolSpec, compact: Boolean = false) {
 
 @Composable
 private fun SectionHeader(title: String, trailing: String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.weight(1f))
         Text(trailing, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

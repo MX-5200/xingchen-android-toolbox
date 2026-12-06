@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.tools.ToolEngineTest" tests="58" skipped="0" failures="0" errors="0" timestamp="2026-12-06T08:09:01.074Z" hostname="localhost" time="0.077">
+  <properties/>
+  <testcase name="lengthConversionUsesExactInternationalFootDefinition" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.003"/>
+  <testcase name="randomRejectsReversedRangeAndOutOfRangeCount" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="rmbBridgesSkippedFractionUnitsWithOneZero" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="percentageRejectsZeroDenominator" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="timestampAcceptsLeapDayStrictly" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.002"/>
+  <testcase name="rmbSupportsNegativeAndRejectsOutOfRange" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="rmbMapsDigitNineWithoutOutOfBoundsAndHandlesFractions" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="massConversionRespectsChineseJin" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="rmbCorrectlyReadsTenThousandsAndSeparatedGroups" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="textStatsCountsEmojiAsOneCodePointAndUtf8Bytes" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.009"/>
+  <testcase name="calculatorRejectsMalformedAndExecutableExpressions" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="radixHandlesNegativeArbitraryPrecisionIntegers" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="jsonPrettyAndMinifyRetainLongIntegerLexeme" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="timestampRejectsInvalidDatesRatherThanNormalizingThem" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="areaAndSpeedUnitsUseCorrectScales" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="timestampsSupportExplicitMillisNearUnixEpoch" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="jsonRejectsLenientOrgJsonSyntaxAndTrailingContent" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="discountExplainsFoldAndRoundsMoney" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="unicodeRoundTripsSupplementaryEmojiAsUtf16Pair" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="passwordRejectsEmptyCharsetAndInvalidLengths" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="radixRejectsInvalidDigitsAndBases" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="replacementAllowsWhitespaceSearchButRejectsUnboundedExpansion" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.009"/>
+  <testcase name="allResultsAvoidNonFiniteLiteralStrings" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="deduplicateCanSortAndDiscardBlankLines" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="calculatorUsesExactFiniteDecimalArithmetic" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="decisionIgnoresEmptyLinesAndReturnsAnActualChoice" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="discountRejectsInvalidPercentAndNegativePrice" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="temperatureConvertsNegativeCelsiusCorrectly" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="dateDifferenceHandlesLeapDayAndNegativeDirection" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="rmbRoundsToThreePlacesWithBigDecimal" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="base64RoundTripsChineseAndEmojiUtf8" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.003"/>
+  <testcase name="uuidBatchHonorsOneAndOneHundredLimits" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.002"/>
+  <testcase name="colorRejectsOutOfRangeAndMalformedInput" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="temperatureRoundTripsAbsoluteZero" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="calculatorHonorsPrecedenceAndParentheses" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="catalogPreservesOriginalAlgorithmIdsAndHasRealNativeRoutes" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="hashUsesKnownMd5DigestAndDescribesItAsDigest" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.002"/>
+  <testcase name="temperatureRejectsBelowAbsoluteZeroInEitherInputScale" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="randomBoundsEndpointDigitsAndResultSize" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.006"/>
+  <testcase name="titleCasePreservesOriginalWhitespace" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="jsonValidatesScalarAndNestedStructures" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="passwordAllowsExactMinimumLengthForFourCategories" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="durationConvertsMinutesToSeconds" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="deduplicateCanPreserveOrderAndExplicitBlankLines" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="replacementTreatsRegexMetacharactersLiterallyAndCountsMatches" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="everyToolHasActionsAndFields" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="base64RejectsMalformedAndInvalidUtf8" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="calculatorBoundsParenthesisNesting" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="colorConvertsHexAndRgbAndHsv" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.01"/>
+  <testcase name="randomIncludesEndpointsAndHonorsCount" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="calculatorRejectsDivisionByZero" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="passwordMeetsEveryEnabledCategoryAndAvoidsAmbiguousChars" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="unicodeRejectsMalformedAndUnpairedSurrogateEscapes" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="radixRejectsInputsAboveTheDocumentedDigitLimit" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="timestampsReportAutomaticUnitInference" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <testcase name="jsonRejectsExcessiveNesting" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.0"/>
+  <testcase name="urlEncodingUsesUtf8AndDecodesPlusSpace" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.004"/>
+  <testcase name="percentageActionsComputeValueRatioAndChange" classname="app.xingchen.toolbox.tools.ToolEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
