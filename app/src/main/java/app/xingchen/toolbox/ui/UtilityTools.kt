@@ -44,6 +44,7 @@ import app.xingchen.toolbox.features.MediaOutput
 import app.xingchen.toolbox.features.UtilityEngine
 import app.xingchen.toolbox.features.UtilityProgress
 import app.xingchen.toolbox.features.WifiQrSecurity
+import app.xingchen.toolbox.features.withUtilityComponentErrors
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -309,7 +310,7 @@ internal fun AudioExtractContent() {
 }
 
 @Stable
-private class UtilityTask(private val scope: CoroutineScope, private val waiting: MutableState<Boolean>) {
+internal class UtilityTask(private val scope: CoroutineScope, private val waiting: MutableState<Boolean>) {
     var running by mutableStateOf(false); private set
     var label by mutableStateOf(""); private set
     var bytesProgress by mutableStateOf(false); private set
@@ -321,13 +322,15 @@ private class UtilityTask(private val scope: CoroutineScope, private val waiting
         set(value) { waiting.value = value }
     val busy: Boolean get() = running || choosingDestination
     private var job: Job? = null
-    fun start(label: String, bytesProgress: Boolean = false, block: suspend () -> Unit) {
+    fun start(label: String, bytesProgress: Boolean = false,
+        cancellationMessage: String = "已取消；未完成的本次缓存结果会清理", block: suspend () -> Unit) {
         if (busy) return
         running = true; this.label = label; this.bytesProgress = bytesProgress; clearMessage(); progress.value = null
         job = scope.launch {
-            try { block() }
-            catch (cancelled: CancellationException) { message = "已取消；未完成的本次缓存结果会清理"; error = false; throw cancelled }
+            try { withUtilityComponentErrors { block() } }
+            catch (cancelled: CancellationException) { message = cancellationMessage; error = false; throw cancelled }
             catch (failure: Exception) { message = failure.message ?: "处理失败，请重新选择文件后重试"; error = true }
+            catch (_: OutOfMemoryError) { message = "可用内存不足，请缩小输入或关闭其他页面后重试"; error = true }
             finally { running = false; job = null }
         }
     }
@@ -338,14 +341,14 @@ private class UtilityTask(private val scope: CoroutineScope, private val waiting
 }
 
 @Composable
-private fun rememberUtilityTask(): UtilityTask {
+internal fun rememberUtilityTask(): UtilityTask {
     val scope = rememberCoroutineScope()
     val waiting = rememberSaveable { mutableStateOf(false) }
     return remember(scope) { UtilityTask(scope, waiting) }
 }
 
 @Composable
-private fun UtilityTaskStatus(task: UtilityTask) {
+internal fun UtilityTaskStatus(task: UtilityTask) {
     val progress by task.progress.collectAsState()
     if (task.running) {
         GlassCard(Modifier.fillMaxWidth()) {
@@ -371,7 +374,7 @@ private fun UtilityTaskStatus(task: UtilityTask) {
 }
 
 @Composable
-private fun UtilityStep(number: String, title: String, icon: ImageVector, content: @Composable ColumnScope.() -> Unit) {
+internal fun UtilityStep(number: String, title: String, icon: ImageVector, content: @Composable ColumnScope.() -> Unit) {
     GlassCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -384,7 +387,7 @@ private fun UtilityStep(number: String, title: String, icon: ImageVector, conten
 }
 
 @Composable
-private fun UtilityEmpty(title: String, description: String) {
+internal fun UtilityEmpty(title: String, description: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
         Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -403,19 +406,24 @@ private fun UtilityDigestRow(title: String, value: String, onCopy: () -> Unit) {
 }
 
 @Composable
-private fun UtilityOutputCard(output: MediaOutput, task: UtilityTask, image: Boolean) {
+internal fun UtilityOutputCard(output: MediaOutput, task: UtilityTask, image: Boolean, imageTitle: String = "二维码预览") {
     val context = LocalContext.current
     var saving by rememberSaveable(stateSaver = MediaOutputSaver) { mutableStateOf<MediaOutput?>(null) }
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(output.mime)) { destination ->
         val pending = saving
         saving = null; task.choosingDestination = false
-        if (destination != null && pending != null) task.start("正在保存到所选位置", bytesProgress = true) {
-            NativeFiles.save(context, pending, destination)
+        if (destination != null && pending != null) task.start("正在保存到所选位置", bytesProgress = true,
+            cancellationMessage = "已取消保存；所选位置可能留有不完整文件，请核对。本页结果仍可重新保存") {
+            try { NativeFiles.save(context, pending, destination) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) {
+                throw IllegalArgumentException("${failure.message ?: "保存失败"}；所选位置可能留有不完整文件，请核对。本页结果仍可重新保存", failure)
+            }
             task.success("已保存到所选位置")
         } else if (pending != null) task.success("已取消另存，生成结果仍保留在本页")
     }
-    UtilityStep("完成", if (image) "二维码预览" else "提取结果", Icons.Outlined.CheckCircle) {
-        if (image) UtilityQrPreview(output.file.absolutePath)
+    UtilityStep("完成", if (image) imageTitle else "提取结果", Icons.Outlined.CheckCircle) {
+        if (image) UtilityImagePreview(output.file.absolutePath, imageTitle)
         else UtilityAudioPreview(output.file.absolutePath)
         Text(output.displayName, style = MaterialTheme.typography.titleSmall)
         Text(utilityBytes(output.file.length()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -437,7 +445,7 @@ private fun UtilityOutputCard(output: MediaOutput, task: UtilityTask, image: Boo
 }
 
 @Composable
-private fun UtilityQrPreview(path: String) {
+private fun UtilityImagePreview(path: String, description: String) {
     val context = LocalContext.current
     val bitmap by produceState<Bitmap?>(null, path) {
         value = withContext(Dispatchers.IO) {
@@ -446,13 +454,15 @@ private fun UtilityQrPreview(path: String) {
                 require(file.canonicalFile.parentFile == File(context.cacheDir, "xingchen-media").canonicalFile && file.isFile)
                 val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(path, options)
-                require(options.outWidth in 1..2048 && options.outHeight in 1..2048)
-                BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = 2 })
+                require(options.outWidth in 1..8192 && options.outHeight in 1..8192)
+                var sample = 1
+                while (maxOf(options.outWidth, options.outHeight) / sample > 1200) sample *= 2
+                BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
             }.getOrNull()
         }
     }
-    bitmap?.let { Image(it.asImageBitmap(), "已生成的二维码", Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 340.dp)) }
-        ?: Text("预览加载中；若缓存已被系统清理，请重新生成。", style = MaterialTheme.typography.bodySmall)
+    bitmap?.let { Image(it.asImageBitmap(), description, Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 340.dp)) }
+        ?: Text("预览暂不可用；若缓存已被系统清理，请重新生成。", style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -502,13 +512,13 @@ private fun UtilityAudioPreview(path: String) {
     failure?.let { ToolNotice(it, error = true) }
 }
 
-private fun retainUtilityReadPermission(context: Context, uri: Uri) {
+internal fun retainUtilityReadPermission(context: Context, uri: Uri) {
     runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
 }
-private fun copyUtilityText(context: Context, label: String, text: String) {
+internal fun copyUtilityText(context: Context, label: String, text: String) {
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(label, text))
 }
-private fun utilityBytes(bytes: Long): String = when {
+internal fun utilityBytes(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"
     bytes < 1024L * 1024 -> String.format(Locale.ROOT, "%.1f KiB", bytes / 1024.0)
     bytes < 1024L * 1024 * 1024 -> String.format(Locale.ROOT, "%.2f MiB", bytes / (1024.0 * 1024))

@@ -1,0 +1,183 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :app
+WARNING: The option setting 'android.aapt2FromMavenOverride=$XINGCHEN_BUILD_ROOT/aapt2' is experimental.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+Checking the license for package Android SDK Platform-Tools in $XINGCHEN_BUILD_ROOT/sdk/licenses
+Warning: License for package Android SDK Platform-Tools not accepted.
+WARNING: platform-tools package is not installed. Please accept the installation licence to continue
+Add android.sync.suppressAgpWarnings=MISSING_SDK_PACKAGE to the gradle.properties file to suppress this warning.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+
+> Task :app:processDebugMainManifest
+app/src/main/AndroidManifest.xml:12:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:compileDebugKotlin
+> Task :app:processDebugResources
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:prePreviewBuild UP-TO-DATE
+> Task :app:mergePreviewJniLibFolders
+> Task :app:mergePreviewNativeLibs
+
+> Task :app:stripPreviewDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libffmpeg.so, libffmpeg.zip.so, libffprobe.so, libpython.so, libpython.zip.so, libqjs.so. Run with --info option to learn more.
+
+> Task :app:extractPreviewNativeSymbolTables
+> Task :app:mergePreviewNativeDebugMetadata NO-SOURCE
+> Task :app:checkPreviewDuplicateClasses
+> Task :app:generatePreviewBuildConfig
+> Task :app:generatePreviewResources FROM-CACHE
+> Task :app:packagePreviewResources
+> Task :app:processPreviewNavigationResources FROM-CACHE
+> Task :app:parsePreviewLocalResources FROM-CACHE
+> Task :app:generatePreviewRFile FROM-CACHE
+
+> Task :app:compileDebugKotlin
+w: file://app/src/main/java/app/xingchen/toolbox/features/ContentFeedCodec.kt:21:58 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file://app/src/main/java/app/xingchen/toolbox/tools/ExtendedToolEngine.kt:95:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file://app/src/main/java/app/xingchen/toolbox/tools/ExtendedToolEngine.kt:288:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ContentMusicTools.kt:194:21 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/DeviceTools.kt:42:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/GlassSurface.kt:65:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GlassAppearance'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/HabitTools.kt:197:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Habit'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/HabitTools.kt:225:41 Unnecessary safe call on a non-null receiver of type 'LocalDate'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/LiveTools.kt:45:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/MediaTools.kt:111:21 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/TempMailTools.kt:274:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:66:38 'val Icons.Outlined.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MenuBook.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:70:35 'val Icons.Outlined.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.FactCheck.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:73:38 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:110:34 'val Icons.Outlined.TrendingUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.TrendingUp.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:117:31 'val Icons.Outlined.RotateRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.RotateRight.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:127:48 'val Icons.Outlined.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MenuBook.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:99:21 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:144:90 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:187:42 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:194:58 'val Icons.Outlined.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.FactCheck.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:111:60 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:111:91 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:182:59 'val Icons.Outlined.InsertDriveFile: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.InsertDriveFile.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:204:61 'val Icons.Outlined.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.FactCheck.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:471:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/XingchenApp.kt:630:25 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+
+> Task :app:compilePreviewKotlin
+w: file://app/src/main/java/app/xingchen/toolbox/features/ContentFeedCodec.kt:21:58 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file://app/src/main/java/app/xingchen/toolbox/tools/ExtendedToolEngine.kt:95:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file://app/src/main/java/app/xingchen/toolbox/tools/ExtendedToolEngine.kt:288:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ContentMusicTools.kt:194:21 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/DeviceTools.kt:42:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/GlassSurface.kt:65:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GlassAppearance'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/HabitTools.kt:197:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Habit'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/HabitTools.kt:225:41 Unnecessary safe call on a non-null receiver of type 'LocalDate'.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/LiveTools.kt:45:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/MediaTools.kt:111:21 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/TempMailTools.kt:274:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:66:38 'val Icons.Outlined.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MenuBook.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:70:35 'val Icons.Outlined.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.FactCheck.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:73:38 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:110:34 'val Icons.Outlined.TrendingUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.TrendingUp.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:117:31 'val Icons.Outlined.RotateRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.RotateRight.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/ToolIcons.kt:127:48 'val Icons.Outlined.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MenuBook.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:99:21 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:144:90 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:187:42 'val Icons.Outlined.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.CompareArrows.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityExtraTools.kt:194:58 'val Icons.Outlined.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.FactCheck.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:111:60 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:111:91 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:182:59 'val Icons.Outlined.InsertDriveFile: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.InsertDriveFile.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:204:61 'val Icons.Outlined.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.FactCheck.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/UtilityTools.kt:471:21 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file://app/src/main/java/app/xingchen/toolbox/ui/XingchenApp.kt:630:25 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compressDebugJavaRes
+> Task :app:javaPreCompilePreview FROM-CACHE
+> Task :app:compilePreviewJavaWithJavac
+> Task :app:mergePreviewArtProfile
+> Task :app:checkPreviewAarMetadata
+> Task :app:mapPreviewSourceSetPaths
+> Task :app:compilePreviewNavigationResources FROM-CACHE
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugUnitTestJavaRes
+> Task :app:extractDebugUnitTestJavaRes
+> Task :app:mergePreviewResources
+> Task :app:testDebugUnitTest
+> Task :app:createPreviewCompatibleScreenManifests
+> Task :app:extractDeepLinksPreview FROM-CACHE
+
+> Task :app:processPreviewMainManifest
+app/src/main/AndroidManifest.xml:12:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPreviewManifest
+> Task :app:extractProguardFiles
+> Task :app:compressPreviewJavaRes FROM-CACHE
+> Task :app:processPreviewManifestForPackage
+> Task :app:mergePreviewJavaResource
+> Task :app:mergePreviewStartupProfile
+> Task :app:generatePreviewAssets UP-TO-DATE
+> Task :app:mergePreviewAssets
+> Task :app:compressPreviewAssets
+> Task :app:extractPreviewVersionControlInfo
+> Task :app:generatePreviewLintVitalReportModel
+> Task :app:processPreviewResources
+> Task :app:expandPreviewArtProfileWildcards
+> Task :app:mergePreviewGeneratedProguardFiles
+> Task :app:lintVitalAnalyzePreview
+> Task :app:minifyPreviewWithR8
+> Task :app:producePreviewComposeMapping
+> Task :app:reportPreviewComposeMappingErrors
+> Task :app:lintVitalReportPreview SKIPPED
+> Task :app:lintVitalPreview SKIPPED
+> Task :app:collectPreviewDependencies
+> Task :app:sdkPreviewDependencyData
+> Task :app:validateSigningPreview
+> Task :app:writePreviewAppMetadata
+> Task :app:writePreviewSigningConfigVersions
+> Task :app:generatePreviewLintReportModel
+> Task :app:lintAnalyzePreview
+> Task :app:mergePreviewComposeMapping
+> Task :app:compilePreviewArtProfile
+> Task :app:convertShrunkResourcesToBinaryPreview
+> Task :app:optimizePreviewResources
+> Task :app:packagePreview
+> Task :app:createPreviewApkListingFileRedirect
+> Task :app:assemblePreview
+
+> Task :app:lintReportPreview
+Wrote HTML report to file://app/build/reports/lint-results-preview.html
+Wrote SARIF report to file://app/build/reports/lint-results-preview.sarif
+
+> Task :app:lintPreview
+
+[Incubating] Problems report is available at: file://build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 7m 58s
+81 actionable tasks: 72 executed, 9 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html

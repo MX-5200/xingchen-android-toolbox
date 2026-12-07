@@ -1,7 +1,6 @@
 package app.xingchen.toolbox.features
 
 import android.content.Context
-import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.CancellationException
@@ -11,6 +10,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import java.io.ByteArrayOutputStream
@@ -24,6 +25,9 @@ object VideoParseEngine {
     enum class Mode(val label: String) { AUTO("智能匹配"), SHORT("短视频"), YTDLP("yt-dlp"), AGGREGATE("聚合解析") }
     private const val AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36"
 
+    private val initializationMutex = Mutex()
+    private var youtubeInitialized = false
+
     suspend fun parse(context: Context, text: String, mode: Mode): ParsedVideo {
         val link = VideoParseCodec.link(text)
         if (mode == Mode.YTDLP) return ytInfo(context, link)
@@ -34,6 +38,7 @@ object VideoParseEngine {
         val upstream = try { ytInfo(context, link) }
             catch (timeout: kotlinx.coroutines.TimeoutCancellationException) { if (local != null) null else throw timeout }
             catch (cancel: CancellationException) { throw cancel }
+            catch (error: LinkageError) { if (local != null) null else throw error }
             catch (error: Exception) { if (local != null) null else throw error }
         if (local != null && upstream != null) return local.copy(
             provider = "聚合 · ${local.provider} + ${upstream.provider}",
@@ -43,9 +48,12 @@ object VideoParseEngine {
         return upstream ?: local ?: error("未取得可用媒体")
     }
 
-    suspend fun initialize(context: Context) = runInterruptible(Dispatchers.IO) {
-        YoutubeDL.init(context.applicationContext)
-        FFmpeg.init(context.applicationContext)
+    suspend fun initialize(context: Context) = initializationMutex.withLock {
+        if (youtubeInitialized) return@withLock
+        runInterruptible(Dispatchers.IO) {
+            YoutubeDL.init(context.applicationContext)
+        }
+        youtubeInitialized = true
     }
 
     suspend fun update(context: Context): String {
@@ -67,7 +75,13 @@ object VideoParseEngine {
         return try {
             val raw = withTimeout(120_000) { runInterruptible(Dispatchers.IO) { YoutubeDL.execute(request, id, null).out } }
             withContext(Dispatchers.Default) { VideoParseCodec.ytdlp(raw.trim(), link) }
-        } finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { YoutubeDL.destroyProcessById(id) } }
+        } finally {
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                try { YoutubeDL.destroyProcessById(id) }
+                catch (_: LinkageError) { /* A broken optional engine must not mask the parse result during cleanup. */ }
+                catch (_: Exception) { /* Preserve the parse result when native process cleanup fails. */ }
+            }
+        }
     }
 
     private suspend fun publicPage(link: String): ParsedVideo? = withContext(Dispatchers.IO) {
@@ -170,6 +184,7 @@ object VideoParseEngine {
     }
 
     fun errorMessage(error: Throwable): String {
+        if (error is LinkageError) return "视频引擎组件无法加载；请更新应用或改用支持的链接，不要反复重试"
         if (error is kotlinx.coroutines.TimeoutCancellationException) return "解析超时，请稍后重试或切换解析方式"
         val message = error.message.orEmpty()
         return when {

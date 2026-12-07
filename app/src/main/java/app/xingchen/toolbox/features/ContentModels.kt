@@ -10,10 +10,24 @@ import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
 
 internal data class ContentPage<T>(val items: List<T>, val page: Int, val hasNext: Boolean)
-internal data class ContentSource(val id: String, val name: String, val url: String, val description: String = "")
+internal enum class ContentKind(val label: String) { BOOK("书源"), VIDEO("片源"), MUSIC("音源") }
+internal enum class ContentProtocol(val label: String, val kind: ContentKind) {
+    QQ("QQ 公开章节", ContentKind.BOOK), GUTENBERG("古腾堡", ContentKind.BOOK),
+    WIKISOURCE("维基文库", ContentKind.BOOK), OPDS("OPDS · TXT", ContentKind.BOOK),
+    JSON_BOOKS("JSON · TXT 书目", ContentKind.BOOK), MACCMS("MacCMS JSON", ContentKind.VIDEO),
+    BLENDER("Blender 开放电影", ContentKind.VIDEO), NETEASE("网易", ContentKind.MUSIC),
+    KUWO("酷我", ContentKind.MUSIC), AUDIO_RSS("音频 RSS / Atom", ContentKind.MUSIC),
+    SOUNDHELIX("SoundHelix 示例音乐", ContentKind.MUSIC)
+}
+internal data class ContentSource(
+    val id: String, val name: String, val url: String, val description: String = "",
+    val protocol: ContentProtocol = ContentProtocol.MACCMS, val enabled: Boolean = true, val builtIn: Boolean = true
+) { val kind: ContentKind get() = protocol.kind }
+internal data class ContentSourceStatus(val source: String, val name: String, val count: Int = 0, val error: String = "")
+internal data class ContentSearchResult<T>(val page: ContentPage<T>, val statuses: List<ContentSourceStatus>)
 internal data class ContentBook(
     val source: String, val id: String, val title: String, val author: String = "",
-    val cover: String = "", val description: String = ""
+    val cover: String = "", val description: String = "", val textUrl: String = ""
 ) {
     val key: String get() = "$source:$id"
 }
@@ -86,13 +100,13 @@ internal object ContentCodec {
     private fun JSONObject.text(key: String, limit: Int = 2000) = optString(key).takeUnless { it == "null" }.orEmpty().short(limit)
 
     fun bookJson(book: ContentBook): String = JSONObject().put("source", book.source).put("id", book.id).put("title", book.title)
-        .put("author", book.author).put("cover", book.cover).put("description", book.description).toString()
+        .put("author", book.author).put("cover", book.cover).put("description", book.description).put("textUrl", book.textUrl).toString()
     fun bookFromJson(raw: String): ContentBook {
-        require(raw.length <= 16000) { "书籍记录过大" }
+        require(raw.length <= 32768) { "书籍记录过大" }
         val o = JSONObject(raw)
         return ContentBook(o.text("source", 64), o.text("id", 200), o.text("title", 240), o.text("author", 240),
-            optionalWebUrl(o.text("cover", 8192)), o.text("description", 4000)).also {
-            require(it.source in setOf("qq", "gutenberg", "local") && it.id.isNotBlank() && it.title.isNotBlank()) { "书籍记录无效" }
+            optionalWebUrl(o.text("cover", 8192)), o.text("description", 4000), optionalWebUrl(o.text("textUrl", 8192))).also {
+            require((it.source in setOf("qq", "gutenberg", "wikisource", "local") || ContentSourceCodec.isCustomId(it.source)) && it.id.isNotBlank() && it.title.isNotBlank()) { "书籍记录无效" }
         }
     }
     fun songJson(song: ContentSong): String = JSONObject().put("source", song.source).put("id", song.id).put("title", song.title)
@@ -102,7 +116,8 @@ internal object ContentCodec {
         val o = JSONObject(raw)
         return ContentSong(o.text("source", 64), o.text("id", 240), o.text("title", 240), o.text("artist", 240), o.text("album", 240),
             optionalWebUrl(o.text("cover", 8192)), o.optLong("duration").coerceAtLeast(0), o.text("uri", 8192)).also {
-            require(it.source in setOf("netease", "kuwo", "local") && it.id.isNotBlank() && it.title.isNotBlank()) { "音乐记录无效" }
+            require((it.source in setOf("netease", "kuwo", "soundhelix", "nasa", "local") || ContentSourceCodec.isCustomId(it.source)) && it.id.isNotBlank() && it.title.isNotBlank()) { "音乐记录无效" }
+            if (it.source != "local" && it.uri.isNotBlank()) webUrl(it.uri)
             require(it.source != "local" || URI(it.uri).scheme == "content") { "本地音乐授权地址无效" }
         }
     }

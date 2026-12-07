@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VideoParseCodecTest {
+    @Test fun missingNativeLibraryIsReportedWithoutExposingItsRawLinkageFailure() {
+        val message = VideoParseEngine.errorMessage(NoClassDefFoundError("native dependency unavailable"))
+        assertTrue(message.contains("无法加载"))
+        assertFalse(message.contains("native dependency unavailable"))
+    }
+
     @Test fun shareTextExtractsHttpLinkWithoutChinesePunctuation() {
         assertEquals("https://v.douyin.com/abcd/", VideoParseCodec.link("复制这段打开看看 https://v.douyin.com/abcd/。"))
         assertEquals("https://example.org/watch?a=1&b=2", VideoParseCodec.link("https://example.org/watch?a=1&b=2"))

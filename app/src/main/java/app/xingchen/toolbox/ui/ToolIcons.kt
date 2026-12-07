@@ -56,6 +56,7 @@ import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.outlined.CompareArrows
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.xingchen.toolbox.tools.ToolCategory
 
@@ -68,6 +69,8 @@ fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     "qr_code" -> Icons.Outlined.QrCode2
     "file_hash" -> Icons.Outlined.FactCheck
     "audio_extract" -> Icons.Outlined.AudioFile
+    "image_compress" -> Icons.Outlined.Compress
+    "text_compare" -> Icons.Outlined.CompareArrows
     "notes" -> Icons.Outlined.NoteAlt
     "todo" -> Icons.Outlined.Checklist
     "draw_lots" -> Icons.Outlined.Shuffle

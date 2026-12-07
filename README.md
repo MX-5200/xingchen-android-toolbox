@@ -2,11 +2,21 @@
 
 （信息可能非最新，请以实际文件为准。）
 
-原生 Kotlin + Jetpack Compose Android 工具箱。当前预览版为 **0.4.0-preview**，要求 **Android 13 / API 33 及以上**，支持 **arm64-v8a / x86_64**。源码仓库与发布附件见下方链接。
+原生 Kotlin + Jetpack Compose Android 工具箱。当前预览版为 **0.4.1-preview**，要求 **Android 13 / API 33 及以上**，支持 **arm64-v8a / x86_64**。源码仓库与发布附件见下方链接。
 
-本机计算与记录保留，本版加入联网影音、阅读和双来源临时邮箱。最终优化 APK 已完成构建、328 项单元测试、完整 Lint 和验签；**尚未安装验收本版的设备播放、下载、文件提供器与玻璃画面**。测试范围和待验项目见 [0.4.0 验证记录](docs/VERIFICATION-0.4.0.md)。
+本机计算与记录保留。0.4.1 增加来源管理、图片转换、文本比较及本机故障报告，并补充公共影视/音频/阅读来源；设备播放、转码、下载和文件提供器验收以本版验证记录的实际状态为准。
 
 目录共 72 个入口，包括 48 个计算/文本工具和 24 个原生流程；数量不代表全部原工具箱规格或所有第三方/设备场景均已验证。
+
+## 0.4.1 新增功能
+
+| 功能 | 实现范围 |
+| --- | --- |
+| 来源管理 | 阅读、影视、音频的内置/自定义来源；数据协议、配置导入导出、单源校验，稳定 ID 保留本机关联 |
+| 图片压缩转换 | JPEG / PNG / WebP、实际体积测量、像素和字节限制，原图只读 |
+| 文本比较 | 精确逐行 LCS、行号、差异报告、可选忽略规则与取消检查 |
+| 崩溃报告 | 本机保存、读取时再脱敏；只在用户操作时复制或分享，不自动上传 |
+| 视频引擎防护 | 缺失原生组件以错误状态报告；分别保护任务进程与本次目录清理 |
 
 ## 0.4.0 新增功能
 
@@ -87,7 +97,7 @@ sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
 
 手机 ARM64 Ubuntu/proot 环境使用 `./scripts/build-local.sh`；构建依赖位于工程外，可用 `XINGCHEN_BUILD_ROOT` 指定。源码包不含本地 SDK、缓存、Git 元数据或签名私钥。
 
-真实测试、签名、联网证据与待真机项目见 [0.4.0 验证记录](docs/VERIFICATION-0.4.0.md)，变化见 [0.4.0 更新记录](docs/CHANGELOG-0.4.0.md)。[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)的 [v0.4.0-preview 发布页](https://github.com/MX-5200/xingchen-android-toolbox/releases/tag/v0.4.0-preview)提供 APK、源码包与 SHA256SUMS。旧版记录保留在 [0.3.0 验证](docs/VERIFICATION.md)、[抽签验证](docs/VERIFICATION-DRAW-LOTS.md)和 [打卡课表记账验证](docs/VERIFICATION-DAILY-TOOLS.md)，不能替代本版设备验收。
+实际测试、签名、联网证据与待真机项目见 [0.4.1 验证记录](docs/VERIFICATION-0.4.1.md)，版本变化见 [0.4.1 更新记录](docs/CHANGELOG-0.4.1.md)。[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)已有 [v0.4.0-preview](https://github.com/MX-5200/xingchen-android-toolbox/releases/tag/v0.4.0-preview)发布页；本轮只提交源码，不自动创建新版发行版。旧版记录保留在 [0.4.0 验证](docs/VERIFICATION-0.4.0.md)、[0.3.0 验证](docs/VERIFICATION.md)、[抽签验证](docs/VERIFICATION-DRAW-LOTS.md)和 [打卡课表记账验证](docs/VERIFICATION-DAILY-TOOLS.md)。
 
 ## 来源与许可
 

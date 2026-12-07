@@ -48,7 +48,8 @@ internal fun MusicContent() {
     val request = remember { ContentRequest() }
     val playRequest = remember { ContentRequest() }
     var tab by rememberSaveable { mutableStateOf("local") }
-    var source by rememberSaveable { mutableStateOf("netease") }
+    var source by rememberSaveable { mutableStateOf("all") }
+    var sourceStatuses by remember { mutableStateOf(emptyList<ContentSourceStatus>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(1) }
@@ -75,13 +76,15 @@ internal fun MusicContent() {
         request.run(scope) { locals = store.songs(false); favourites = store.songs(true) }
     }
     fun search(reset: Boolean = true) {
-        if (query.isBlank()) { request.report("请输入歌名或歌手"); return }
+        if (reset && query.isBlank()) { request.report("请输入歌名或歌手"); return }
         val keyword = if (reset) query.trim() else submitted
         val targetPage = if (reset) 1 else page + 1
         val selectedSource = source
-        if (reset) { results = null; page = 1; submitted = keyword }
+        if (reset) { results = null; page = 1; submitted = keyword; sourceStatuses = emptyList() }
         request.run(scope) {
-            val response = ContentProviders.songs(selectedSource, keyword, targetPage)
+            val searchResult = ContentProviders.songs(context, selectedSource, keyword, targetPage)
+            val response = searchResult.page
+            sourceStatuses = searchResult.statuses
             results = if (reset) response else response.copy(items = (results?.items.orEmpty() + response.items).distinctBy { it.key })
             page = targetPage
         }
@@ -92,7 +95,7 @@ internal fun MusicContent() {
         if (control == null || !control.isConnected) { playRequest.report("播放器尚未连接，请稍候或重连"); return }
         playerError = null
         playRequest.run(scope) {
-            val uri = ContentProviders.songUri(song)
+            val uri = ContentProviders.songUri(context, song)
             displayQueue = queue.ifEmpty { listOf(song) }
             if (song.source == "local" && displayQueue.all { it.source == "local" } && displayQueue.size in 2..100) {
                 val items = displayQueue.map { contentMusicItem(it, it.uri) }
@@ -236,17 +239,17 @@ internal fun MusicContent() {
         }
         if (tab == "online") {
             item {
-                ContentSourceChips(ContentProviders.musicSources, source) { selected -> if (selected != source) { request.cancel(false); source = selected; results = null; submitted = ""; page = 1 } }
+                ContentSourceSelector(ContentKind.MUSIC, source) { selected -> request.cancel(false); source = selected; results = null; sourceStatuses = emptyList(); submitted = ""; page = 1 }
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("歌名或歌手") }, singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { search() }))
                 Button(onClick = { search() }, modifier = Modifier.padding(top = 8.dp)) { Text("搜索音乐") }
-                Text(ContentProviders.musicSources.first { it.id == source }.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ContentSearchStatuses(sourceStatuses)
             }
             item { ContentLoading(request, "正在搜索音乐…"); ContentError(request) { search() } }
             results?.let { response ->
                 if (response.items.isEmpty() && !request.loading) item { ContentEmpty("没有找到匹配的音乐", "换一个关键词，或切换另一个原站来源。") }
                 items(response.items, key = { it.key }) { song ->
-                    ContentListCard(song.title, listOf(song.artist, contentTime(song.durationMs)).filter(String::isNotBlank).joinToString(" · "), song.album, song.cover) { play(song, response.items) }
+                    ContentListCard(song.title, listOf(ContentProviders.sourceName(context, song.source), song.artist, contentTime(song.durationMs)).filter(String::isNotBlank).joinToString(" · "), song.album, song.cover) { play(song, response.items) }
                 }
                 if (response.hasNext) item { OutlinedButton(onClick = { search(false) }, enabled = !request.loading, modifier = Modifier.fillMaxWidth()) { Text("加载更多歌曲") } }
             }

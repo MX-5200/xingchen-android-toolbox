@@ -35,7 +35,9 @@ internal fun NativeToolScreen(
             }
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding().padding(top = 68.dp)) {
                 when (tool.id) {
-                    "image_compress", "image_stitch", "image_watermark", "image_split", "pdf_images" -> MediaToolContent(tool)
+                    "image_compress" -> ImageConvertContent()
+                    "text_compare" -> TextCompareContent()
+                    "image_stitch", "image_watermark", "image_split", "pdf_images" -> MediaToolContent(tool)
                     "video_parse" -> VideoParseContent()
                     "online_novel" -> NovelContent()
                     "video_search" -> VideoLibraryContent()

@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.IBinder
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.*
@@ -131,6 +132,8 @@ class VideoDownloadService : Service() {
                     else request.addOption("-f", spec.selector).addOption("--merge-output-format", "mkv")
                     if (spec.subtitles) request.addOption("--write-subs").addOption("--sub-langs", "zh.*,en.*").addOption("--sub-format", "vtt/best")
                     runInterruptible(Dispatchers.IO) {
+                        // yt-dlp needs the extracted FFmpeg libraries for merging and audio conversion.
+                        FFmpeg.init(applicationContext)
                         YoutubeDL.execute(request, id) { progress, eta, _ -> update(spec.title, progress, if (eta > 0) "下载中 · 剩余约 ${eta} 秒" else "下载 / 合并中") }
                     }
                 }
@@ -151,15 +154,22 @@ class VideoDownloadService : Service() {
                 directory = null // Completed files belong to the user's retained download history.
             } catch (e: CancellationException) {
                 VideoDownloads.publish(VideoDownloadState(title = spec.title, status = "下载已取消")); throw e
+            } catch (e: LinkageError) {
+                VideoDownloads.publish(VideoDownloadState(title = spec.title, status = VideoParseEngine.errorMessage(e)))
             } catch (e: Exception) {
                 VideoDownloads.publish(VideoDownloadState(title = spec.title, status = VideoParseEngine.errorMessage(e)))
             } finally {
                 withContext(NonCancellable + Dispatchers.IO) {
-                    processId?.let { YoutubeDL.destroyProcessById(it) }
-                    directory?.let { dir ->
-                        val root = File(filesDir, "xingchen-downloads").canonicalFile
-                        if (dir.canonicalFile.parentFile == root && dir.name.matches(Regex("[a-f0-9-]{36}"))) dir.deleteRecursively()
-                    }
+                    try { processId?.let { YoutubeDL.destroyProcessById(it) } }
+                    catch (_: LinkageError) { /* Cleanup must not trigger a second native-library crash. */ }
+                    catch (_: Exception) { /* Preserve the original task result if process cleanup fails. */ }
+                    try {
+                        directory?.let { dir ->
+                            val root = File(filesDir, "xingchen-downloads").canonicalFile
+                            if (dir.canonicalFile.parentFile == root && dir.name.matches(Regex("[a-f0-9-]{36}"))) dir.deleteRecursively()
+                        }
+                    } catch (_: LinkageError) { /* The owned-path check remains mandatory before deletion. */ }
+                    catch (_: Exception) { /* Never replace the task result with a cleanup failure. */ }
                 }
                 processId = null; stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(startId)
             }

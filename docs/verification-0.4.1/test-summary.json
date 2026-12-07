@@ -1,0 +1,153 @@
+{
+  "command": "./scripts/build-local.sh :app:testDebugUnitTest :app:assemblePreview :app:lintPreview",
+  "result": "BUILD SUCCESSFUL in 7m 58s; 81 actionable tasks: 72 executed, 9 from cache",
+  "totals": {
+    "tests": 398,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "suite": "app.xingchen.toolbox.features.ContentCodecTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.324
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.ContentSourcesTest",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.584
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.CrashReportCodecTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.174
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.DrawLotsCodecTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.018
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.HabitCodecTest",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.625
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.LedgerCodecTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.603
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.NotebookCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.475
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.TempMailCodecTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.11
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.TimetableCodecTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.077
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.UtilityEngineTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.426
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.UtilityLogicTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.073
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.VideoDownloadRulesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.VideoParseCodecTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.ExtendedToolEngineTest",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.179
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.MediaLayoutTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.195
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.ToolEngineTest",
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.074
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.UtilityCatalogTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    }
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 32,
+    "hints": 1
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.CrashReportCodecTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-07T10:39:33.719Z" hostname="localhost" time="0.174">
+  <properties/>
+  <testcase name="sanitizerRemovesEmailPathsWithSpacesAndOpaqueIdentifiers" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.013"/>
+  <testcase name="sanitizerRemovesQuotedEscapedMultilineAndVariantCredentials" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.001"/>
+  <testcase name="sanitizerIsIdempotentAcrossStoredReportsAndExports" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.0"/>
+  <testcase name="throwableToleratesThrowingMessageAndCauseAccessors" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.007"/>
+  <testcase name="sanitizerRedactsBeforeTruncatingAtTheReportBoundary" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.046"/>
+  <testcase name="sanitizerRedactsCommonPersonalSecretsAndPaths" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.001"/>
+  <testcase name="throwableRedactsBeforeShorteningItsMessage" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.006"/>
+  <testcase name="sanitizerRemovesStandaloneAuthenticationAndFoldedMultiCookies" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.001"/>
+  <testcase name="sanitizerScansLargeReportsWithoutQuadraticEmailMatching" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.064"/>
+  <testcase name="throwableReportIsBoundedAndHandlesCyclicCauses" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.008"/>
+  <testcase name="sanitizerEnforcesReportSizeLimit" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.015"/>
+  <testcase name="sanitizerBoundsLongUnterminatedQuotedValues" classname="app.xingchen.toolbox.features.CrashReportCodecTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

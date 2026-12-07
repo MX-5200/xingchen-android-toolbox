@@ -68,7 +68,8 @@ internal fun VideoParseContent() {
         try {
             VideoDownloads.start(context, spec); error = null
             if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } catch (e: Exception) { error = e.message ?: "下载无法启动" }
+        } catch (e: LinkageError) { error = VideoParseEngine.errorMessage(e) }
+        catch (e: Exception) { error = e.message ?: "下载无法启动" }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { ToolHero("把喜欢的内容保存下来", "粘贴分享文字或媒体链接，解析后选择画质，再下载到本机。", Icons.Outlined.VideoLibrary, "视频 · 短视频 · 图集 · 音频") }
@@ -94,6 +95,7 @@ internal fun VideoParseContent() {
                                 try { parsed = VideoParseEngine.parse(context, text, mode); selected = "best" }
                                 catch (e: kotlinx.coroutines.TimeoutCancellationException) { error = "解析超时，请稍后重试或切换解析方式" }
                                 catch (e: CancellationException) { notice = "已取消解析"; throw e }
+                                catch (e: LinkageError) { error = VideoParseEngine.errorMessage(e) }
                                 catch (e: Exception) { error = VideoParseEngine.errorMessage(e) }
                                 finally { busy = false }
                             }
@@ -197,6 +199,7 @@ internal fun VideoParseContent() {
                     try { notice = VideoParseEngine.update(context) }
                     catch (e: kotlinx.coroutines.TimeoutCancellationException) { error = "引擎更新超时，请检查网络后重试" }
                     catch (e: CancellationException) { notice = "已取消更新"; throw e }
+                    catch (e: LinkageError) { error = VideoParseEngine.errorMessage(e) }
                     catch (e: Exception) { error = VideoParseEngine.errorMessage(e) }
                     finally { busy = false }
                 }

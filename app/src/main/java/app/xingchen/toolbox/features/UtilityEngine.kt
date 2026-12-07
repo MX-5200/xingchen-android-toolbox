@@ -2,7 +2,10 @@ package app.xingchen.toolbox.features
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorSpace
+import android.graphics.Paint
 import android.graphics.ImageDecoder
 import android.media.MediaCodec
 import android.media.MediaExtractor
@@ -133,6 +136,88 @@ object UtilityEngine {
         val scale = min(1.0, min(2048.0 / maxOf(width, height), sqrt(budget.toDouble() / (width.toLong() * height))))
         return UtilityImageSize((width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1))
     }
+
+    /** Read a bounded copy, rather than trusting provider size metadata or file extensions. */
+    suspend fun inspectImage(context: Context, uri: Uri): UtilitySourceImage = translated {
+        withContext(Dispatchers.IO) {
+            imageMutex.withLock {
+                val files = WorkFiles(context.applicationContext)
+                try {
+                    val input = files.stageImage(uri)
+                    val name = fileInfo(context, uri).name
+                    var details: UtilitySourceImage? = null
+                    currentCoroutineContext().ensureActive()
+                    val probe = ImageDecoder.decodeBitmap(ImageDecoder.createSource(input)) { decoder, info, _ ->
+                        UtilityImageLogic.plan(info.size.width, info.size.height, 64)
+                        details = UtilitySourceImage(name, input.length(), info.size.width, info.size.height, info.mimeType)
+                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                        decoder.setTargetSize(1, 1)
+                        decoder.setOnPartialImageListener { false }
+                    }
+                    try {
+                        currentCoroutineContext().ensureActive()
+                        details ?: throw IllegalArgumentException("无法读取图片信息，请重新选择")
+                    } finally { probe.recycle() }
+                } finally { files.cleanup(null) }
+            }
+        }
+    }
+
+    /** Actual encoding is also the size measurement; no guessed quality-to-byte ratio. */
+    suspend fun convertImage(context: Context, uri: Uri, format: UtilityImageFormat, maxEdge: Int, quality: Int): MediaOutput =
+        outputWork(context) { files ->
+            imageMutex.withLock {
+                UtilityImageLogic.validateQuality(quality)
+                val input = files.stageImage(uri)
+                val task = currentCoroutineContext()
+                val runtime = Runtime.getRuntime()
+                val available = runtime.maxMemory() - runtime.totalMemory() + runtime.freeMemory()
+                val reserve = maxOf(16L * 1024 * 1024, runtime.maxMemory() / 8)
+                val budget = min(UtilityImageLogic.MAX_PIXELS, (available - reserve) / 16)
+                require(budget >= 4096) { "可用内存不足，请关闭其他页面或减小最长边后重试" }
+                task.ensureActive()
+                val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(input)) { decoder, info, _ ->
+                    val target = UtilityImageLogic.plan(info.size.width, info.size.height, maxEdge, budget)
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
+                    decoder.setTargetSize(target.width, target.height)
+                    decoder.setOnPartialImageListener { false }
+                }
+                var opaque: Bitmap? = null
+                try {
+                    task.ensureActive()
+                    require(bitmap.width.toLong() * bitmap.height <= budget) { "图片解码超出安全像素预算，请减小最长边" }
+                    val encoded = if (format == UtilityImageFormat.JPEG && bitmap.hasAlpha()) {
+                        Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888).also { target ->
+                            opaque = target
+                            target.eraseColor(Color.WHITE)
+                            Canvas(target).drawBitmap(bitmap, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+                        }
+                    } else bitmap
+                    task.ensureActive()
+                    val compression = when (format) {
+                        UtilityImageFormat.JPEG -> Bitmap.CompressFormat.JPEG
+                        UtilityImageFormat.PNG -> Bitmap.CompressFormat.PNG
+                        UtilityImageFormat.WEBP -> Bitmap.CompressFormat.WEBP_LOSSY
+                    }
+                    val file = files.create(format.extension)
+                    CheckedStream(FileOutputStream(file), task, UtilityImageLogic.MAX_OUTPUT_BYTES).use { target ->
+                        require(encoded.compress(compression, if (format.lossy) quality else 100, target)) { "系统未能编码此图片，请换一种输出格式" }
+                    }
+                    task.ensureActive()
+                    val sourceBytes = input.length()
+                    val outputBytes = file.length()
+                    val reduction = UtilityImageLogic.reductionPercent(sourceBytes, outputBytes)
+                    val comparison = if (reduction >= 0) String.format(Locale.ROOT, "比输入减少 %.1f%%", reduction)
+                        else String.format(Locale.ROOT, "比输入增大 %.1f%%", -reduction)
+                    MediaOutput(file, format.mime, "星辰-图片.${format.extension}", encoded.width, encoded.height,
+                        "实测输入 $sourceBytes 字节 → 输出 $outputBytes 字节，$comparison。" +
+                            "已按图片方向等比缩小，不放大；最多 1200 万像素，内存不足时会进一步缩小。" +
+                            (if (format == UtilityImageFormat.JPEG) "JPEG 透明区域填白。" else "保留格式支持的透明区域。") +
+                            "导出为 sRGB 静态图片，不保留 EXIF、GPS 等元数据；动图仅取第一帧。")
+                } finally { opaque?.recycle(); bitmap.recycle() }
+            }
+        }
 
     suspend fun generateQr(context: Context, text: String, size: Int = 768): MediaOutput = outputWork(context) { files ->
         imageMutex.withLock {
@@ -420,7 +505,7 @@ object UtilityEngine {
         }
     }
 
-    private suspend fun <T> translated(block: suspend () -> T): T = try { block() }
+    private suspend fun <T> translated(block: suspend () -> T): T = try { withUtilityComponentErrors { block() } }
     catch (error: CancellationException) { throw error }
     catch (error: OutOfMemoryError) { throw IllegalArgumentException("可用内存不足，请换用较小文件或关闭其他页面后重试", error) }
     catch (error: SecurityException) { throw IllegalArgumentException("文件读取权限已失效，请重新选择文件", error) }
@@ -462,7 +547,7 @@ object UtilityEngine {
             require(root.parentFile == cache && root.isDirectory) { "媒体缓存位置异常" }
         }
         fun create(extension: String): File {
-            require(extension in setOf("png", "bin", "m4a"))
+            require(extension in setOf("png", "bin", "m4a", "jpg", "webp"))
             val file = File(root, "${UUID.randomUUID()}.$extension")
             require(file.canonicalFile.parentFile == root) { "媒体缓存文件位置异常" }
             if (!file.createNewFile()) throw IOException("无法创建媒体缓存文件")
@@ -473,20 +558,11 @@ object UtilityEngine {
             requireContent(uri)
             val file = create("bin")
             val task = currentCoroutineContext()
+            task.ensureActive()
             val input = fileContextResolver(uri)
             input.use { source ->
                 FileOutputStream(file).use { target ->
-                    var bytes = 0L
-                    val buffer = ByteArray(BUFFER_BYTES)
-                    while (true) {
-                        task.ensureActive()
-                        val count = source.read(buffer)
-                        if (count < 0) break
-                        if (count == 0) continue
-                        require(bytes <= MAX_SCAN_INPUT_BYTES - count) { "识别图片最多 64 MiB，请先缩小或裁剪图片" }
-                        target.write(buffer, 0, count); bytes += count
-                    }
-                    require(bytes > 0) { "所选图片为空" }
+                    UtilityImageLogic.copyInput(source, target) { task.ensureActive() }
                 }
             }
             task.ensureActive()
@@ -504,8 +580,14 @@ object UtilityEngine {
             }
         }
     }
-    private class CheckedStream(output: OutputStream, private val task: CoroutineContext) : FilterOutputStream(output) {
-        override fun write(value: Int) { task.ensureActive(); out.write(value) }
-        override fun write(buffer: ByteArray, offset: Int, length: Int) { task.ensureActive(); out.write(buffer, offset, length) }
+    private class CheckedStream(output: OutputStream, private val task: CoroutineContext, private val limit: Long = Long.MAX_VALUE) : FilterOutputStream(output) {
+        private var written = 0L
+        private fun check(count: Int) {
+            task.ensureActive()
+            require(count >= 0 && written <= limit - count) { "输出图片超过 64 MiB，请减小尺寸或换用 JPEG / WebP" }
+            written += count
+        }
+        override fun write(value: Int) { check(1); out.write(value) }
+        override fun write(buffer: ByteArray, offset: Int, length: Int) { check(length); out.write(buffer, offset, length) }
     }
 }

@@ -180,6 +180,13 @@ fun XingchenApp() {
         val context = LocalContext.current
         val view = LocalView.current
         val scope = rememberCoroutineScope()
+        var pendingCrashReport by remember { mutableStateOf<String?>(null) }
+        var historyCrashReport by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            pendingCrashReport = withContext(Dispatchers.IO) {
+                runCatching { app.xingchen.toolbox.features.CrashReportStore.pending(context) }.getOrNull()
+            }
+        }
         val homeState = rememberSaveable(saver = androidx.compose.foundation.lazy.LazyListState.Saver) { androidx.compose.foundation.lazy.LazyListState() }
         val toolsState = rememberSaveable(saver = androidx.compose.foundation.lazy.LazyListState.Saver) { androidx.compose.foundation.lazy.LazyListState() }
         val favoritesState = rememberSaveable(saver = androidx.compose.foundation.lazy.LazyListState.Saver) { androidx.compose.foundation.lazy.LazyListState() }
@@ -275,7 +282,14 @@ fun XingchenApp() {
                                 onHapticsChange = ::setHaptics,
                                 onThemeClick = { showThemeDialog = true },
                                 onPrivacy = { showPrivacyDialog = true },
-                                onLicense = { showLicenseDialog = true }
+                                onLicense = { showLicenseDialog = true },
+                                 onCrashReports = {
+                                     scope.launch {
+                                         historyCrashReport = withContext(Dispatchers.IO) {
+                                             runCatching { app.xingchen.toolbox.features.CrashReportStore.latest(context) }.getOrNull()
+                                         } ?: "暂无可读取的故障报告。"
+                                     }
+                                 }
                             )
                         }
                     }
@@ -364,6 +378,17 @@ fun XingchenApp() {
     if (showLicenseDialog) {
         val license = rememberLicenseText()
         InfoDialog(title = "开源许可", body = license, onDismiss = { showLicenseDialog = false })
+    }
+    pendingCrashReport?.let { report ->
+        CrashReportDialog(
+            report = report,
+            title = "上次崩溃报告",
+            onConfirm = { app.xingchen.toolbox.features.CrashReportStore.acknowledge(context, report) },
+            onDismiss = { pendingCrashReport = null }
+        )
+    }
+    historyCrashReport?.let { report ->
+        CrashReportDialog(report, "故障报告") { historyCrashReport = null }
     }
     }
 }
@@ -558,7 +583,8 @@ private fun MineScreen(
     onHapticsChange: (Boolean) -> Unit,
     onThemeClick: () -> Unit,
     onPrivacy: () -> Unit,
-    onLicense: () -> Unit
+    onLicense: () -> Unit,
+    onCrashReports: () -> Unit
 ) {
     LazyColumn(
         state = listState,
@@ -632,6 +658,8 @@ private fun MineScreen(
                 SettingsRow(Icons.Outlined.Shield, "数据与隐私", "本机处理与联网来源说明", onClick = onPrivacy)
                 HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
                 SettingsRow(Icons.Outlined.Info, "开源许可", "Backdrop 与第三方声明", onClick = onLicense)
+                HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+                SettingsRow(Icons.Outlined.Info, "故障报告", "查看、复制或分享最近的崩溃记录", onClick = onCrashReports)
             }
         }
         item {

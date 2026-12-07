@@ -14,8 +14,8 @@ android {
         applicationId = "app.xingchen.toolbox"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0-preview"
+        versionCode = 5
+        versionName = "0.4.1-preview"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         androidResources.localeFilters += arrayOf("zh", "en")
     }

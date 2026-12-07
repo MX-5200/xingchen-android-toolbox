@@ -1,8 +1,17 @@
 package app.xingchen.toolbox.features
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.Jsoup
@@ -11,17 +20,112 @@ import java.net.URLEncoder
 /** Public upstream protocols, selected from the original toolbox's decoded host evidence. */
 internal object ContentProviders {
     val novelSources = listOf(
-        ContentSource("qq", "QQ 阅读", "https://book.qq.com", "现代中文小说 · 平台公开章节"),
-        ContentSource("gutenberg", "古腾堡书库", "https://www.gutenberg.org", "中文经典与世界文学 · 整本可缓存")
+        ContentSource("qq", "QQ 阅读", "https://book.qq.com", "现代中文小说 · 平台公开章节", ContentProtocol.QQ),
+        ContentSource("gutenberg", "古腾堡书库", "https://www.gutenberg.org", "中文经典与世界文学 · 整本可缓存", ContentProtocol.GUTENBERG),
+        ContentSource("wikisource", "中文维基文库", "https://zh.wikisource.org/w/api.php", "中文公开古籍 · 按页面全文搜索，选择具体卷/回阅读", ContentProtocol.WIKISOURCE)
     )
     val videoSources = listOf(
         ContentSource("360", "360 资源", "https://360zy.com/api.php/provide/vod/"),
-        ContentSource("haohua", "豪华资源", "https://www.haohuazy.com/api.php/provide/vod/")
+        ContentSource("haohua", "豪华资源", "https://www.haohuazy.com/api.php/provide/vod/"),
+        ContentSource("feifan", "非凡资源", "https://api.ffzyapi.com/api.php/provide/vod/", "MacCMS JSON · 公开直放线路，网络与版权限制由原站决定")
     )
     val musicSources = listOf(
-        ContentSource("netease", "网易云音乐", "https://music.163.com", "公开音频 · 版权受限歌曲会给出原因"),
-        ContentSource("kuwo", "酷我音乐", "https://www.kuwo.cn", "原站公开搜索及音频地址")
+        ContentSource("netease", "网易云音乐", "https://music.163.com", "公开音频 · 版权受限歌曲会给出原因", ContentProtocol.NETEASE),
+        ContentSource("kuwo", "酷我音乐", "https://www.kuwo.cn", "原站公开搜索及音频地址", ContentProtocol.KUWO),
+        ContentSource("soundhelix", "SoundHelix 原创示例", "https://www.soundhelix.com/audio-examples", "开放音乐示例 · 输入 SoundHelix、Song 或 1 浏览已验证曲目", ContentProtocol.SOUNDHELIX),
+        ContentSource("nasa", "NASA 休斯敦播客", "https://feeds.megaphone.fm/nationalaeronauticsandspaceadministration1776343825", "NASA 官方英文音频 RSS · 搜索订阅最近 500 条；不代表全站搜索", ContentProtocol.AUDIO_RSS)
     )
+    val builtInSources: List<ContentSource> get() = novelSources + videoSources + musicSources
+    fun sourceName(context: Context, id: String): String = builtInSources.firstOrNull { it.id == id }?.name
+        ?: runCatching { ContentSourceStore.get(context).all().firstOrNull { it.id == id }?.name }.getOrNull() ?: "已删除来源"
+
+    /** A failed upstream never cancels successful siblings. Overall fan-out is limited to 4 connections. */
+    internal suspend fun <T> searchAcross(sources: List<ContentSource>, page: Int, fetch: suspend (ContentSource) -> ContentPage<T>): ContentSearchResult<T> = supervisorScope {
+        require(sources.isNotEmpty()) { "没有选中的已启用来源，请打开来源管理启用或添加" }
+        require(sources.size <= ContentSourceCodec.MAX_ENABLED) { "单次最多搜索 12 个来源" }
+        val semaphore = Semaphore(4)
+        val responses = sources.map { source -> async {
+            try {
+                val response = semaphore.withPermit { withTimeout(25000) { withContext(Dispatchers.IO) { fetch(source) } } }
+                response to ContentSourceStatus(source.id, source.name, response.items.size)
+            } catch (timeout: kotlinx.coroutines.TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive() // An ancestor deadline is cancellation, not an upstream failure.
+                ContentPage<T>(emptyList(), page, false) to ContentSourceStatus(source.id, source.name, error = "请求超过 25 秒，可单独重试")
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) {
+                ContentPage<T>(emptyList(), page, false) to ContentSourceStatus(source.id, source.name, error = failure.message?.take(240) ?: "请求失败")
+            }
+        } }.awaitAll()
+        ContentSearchResult(ContentPage(responses.flatMap { it.first.items }, page, responses.any { it.first.hasNext }), responses.map { it.second })
+    }
+    private fun selected(context: Context, kind: ContentKind, id: String): List<ContentSource> = ContentSourceStore.get(context)
+        .sources(kind, enabledOnly = true).filter { id == "all" || it.id == id }
+    suspend fun searchBooks(context: Context, source: String, keyword: String, page: Int = 1): ContentSearchResult<ContentBook> {
+        searchTerm(keyword); validatePage(page)
+        return searchAcross(selected(context, ContentKind.BOOK, source), page) { bookPage(it, keyword, page) }
+    }
+    suspend fun videos(context: Context, source: String, keyword: String = "", page: Int = 1): ContentSearchResult<ContentVideo> {
+        validatePage(page); if (keyword.isNotBlank()) searchTerm(keyword)
+        return searchAcross(selected(context, ContentKind.VIDEO, source), page) { vodPage(it, keyword, page) }
+    }
+    suspend fun songs(context: Context, source: String, keyword: String, page: Int = 1): ContentSearchResult<ContentSong> {
+        searchTerm(keyword); validatePage(page)
+        return searchAcross(selected(context, ContentKind.MUSIC, source), page) { songPage(it, keyword, page) }
+    }
+    private suspend fun bookPage(source: ContentSource, keyword: String, page: Int): ContentPage<ContentBook> = when (source.protocol) {
+        ContentProtocol.QQ, ContentProtocol.GUTENBERG -> searchBooks(source.id, keyword, page)
+        ContentProtocol.WIKISOURCE -> ContentFeedCodec.wikiSearch(ContentHttp.text("${source.url}?action=query&list=search&srnamespace=0&srsearch=${encode(keyword)}&srlimit=20&sroffset=${(page - 1) * 20}&format=json&formatversion=2"), source.id, page)
+        ContentProtocol.OPDS, ContentProtocol.JSON_BOOKS -> {
+            val response = ContentHttp.get(ContentSourceCodec.endpoint(source, keyword, page), maxBytes = 4 * 1024 * 1024)
+            val filter = if (source.url.contains("{searchTerms}")) "" else keyword
+            if (source.protocol == ContentProtocol.OPDS) ContentFeedCodec.opds(response.text(), source, response.url, filter, page)
+            else ContentFeedCodec.jsonBooks(response.text(), source, response.url, filter, page)
+        }
+        else -> error("来源协议与书籍不匹配")
+    }
+    internal fun vodUrl(source: ContentSource, query: String): String {
+        val url = ContentSourceCodec.endpoint(source, "", 1)
+        // Pasted endpoints often include a previous search. Replace only application-owned keys;
+        // preserve other raw parameters exactly, including user-supplied access values.
+        val parameters = java.net.URI(url).rawQuery.orEmpty().split('&').filter { parameter ->
+            parameter.isNotEmpty() && java.net.URLDecoder.decode(parameter.substringBefore('='), "UTF-8").lowercase() !in setOf("ac", "pg", "wd", "ids")
+        }
+        return "${url.substringBefore('?')}?${(parameters + query).joinToString("&")}"
+    }
+    private suspend fun vodPage(source: ContentSource, keyword: String, page: Int): ContentPage<ContentVideo> {
+        require(source.protocol == ContentProtocol.MACCMS) { "不支持此片源协议" }
+        return ContentCodec.parseVod(ContentHttp.text(vodUrl(source, "ac=detail&pg=$page${if (keyword.isBlank()) "" else "&wd=${encode(keyword)}"}"), maxBytes = 12 * 1024 * 1024), source.id, page)
+    }
+    suspend fun video(context: Context, source: String, id: String): ContentVideo = withContext(Dispatchers.IO) {
+        require(id.length in 1..80 && id.none { it < ' ' }) { "影片编号无效" }
+        val provider = ContentSourceStore.get(context).requireSource(source, ContentKind.VIDEO)
+        ContentCodec.parseVod(ContentHttp.text(vodUrl(provider, "ac=detail&ids=${encode(id)}"), maxBytes = 12 * 1024 * 1024), source, 1).items.firstOrNull { it.id == id }
+            ?: error("片源未返回所选影片，请返回搜索并换源")
+    }
+    private suspend fun songPage(source: ContentSource, keyword: String, page: Int): ContentPage<ContentSong> = when (source.protocol) {
+        ContentProtocol.NETEASE, ContentProtocol.KUWO -> songs(source.id, keyword, page)
+        ContentProtocol.SOUNDHELIX -> ContentPage(if (page == 1 && listOf("SoundHelix Song 1", "原创 示例").any { it.contains(keyword, true) })
+            listOf(ContentSong(source.id, "1", "SoundHelix Song 1", "SoundHelix", "原创示例音乐", uri = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3")) else emptyList(), page, false)
+        ContentProtocol.AUDIO_RSS -> {
+            val response = ContentHttp.get(source.url, maxBytes = 4 * 1024 * 1024)
+            ContentFeedCodec.audioFeed(response.text(), source, response.url, keyword, page)
+        }
+        else -> error("来源协议与音频不匹配")
+    }
+    suspend fun validate(source: ContentSource): String = withContext(Dispatchers.IO) { try { withTimeout(30000) {
+        val count = when (source.kind) {
+            ContentKind.BOOK -> when (source.protocol) {
+                ContentProtocol.OPDS, ContentProtocol.JSON_BOOKS -> bookPage(source, "", 1).items.size
+                else -> bookPage(source, "红楼梦", 1).items.size
+            }
+            ContentKind.VIDEO -> vodPage(source, "", 1).items.size
+            ContentKind.MUSIC -> songPage(source, if (source.protocol == ContentProtocol.AUDIO_RSS) "" else "Song", 1).items.size
+        }
+        "协议校验成功，返回 $count 条可解析记录（不保证每条媒体当前可播放）"
+    } } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        error("来源校验超过 30 秒，请检查地址或稍后重试")
+    } }
     private fun encode(value: String) = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
     private fun searchTerm(value: String): String = value.trim().also { require(it.length in 1..100) { "请输入 1–100 字的关键词" } }
     private fun validatePage(value: Int): Int = value.also { require(it in 1..1000) { "页码超出范围" } }
@@ -67,7 +171,25 @@ internal object ContentProviders {
                 ContentNovel(book, ContentCodec.splitText(text))
             }
             "local" -> ContentNovel(book, ContentCodec.splitText(store.localBookText(book.id)))
-            else -> error("书源记录无效")
+            "wikisource" -> {
+                require(book.id.matches(Regex("\\d{1,20}"))) { "文库页号无效" }
+                val text = store.cachedText("wikisource-${book.id}") {
+                    ContentFeedCodec.wikiText(ContentHttp.text("https://zh.wikisource.org/w/api.php?action=parse&pageid=${book.id}&prop=text&format=json&formatversion=2", maxBytes = ContentCodec.MAX_TEXT_BYTES))
+                }
+                ContentNovel(book, ContentCodec.splitText(text))
+            }
+            else -> {
+                require(ContentSourceCodec.isCustomId(book.source) && book.textUrl.isNotBlank()) { "书源记录无效" }
+                val text = store.cachedText("${book.key}-${ContentCodec.digest(book.textUrl)}") {
+                    ContentSourceStore.get(context).requireSource(book.source, ContentKind.BOOK)
+                    val response = ContentHttp.get(book.textUrl, maxBytes = ContentCodec.MAX_TEXT_BYTES)
+                    require(!response.type.contains("html", true) && !response.type.contains("xml", true)) { "来源返回了网页或目录，需提供 TXT 正文链接" }
+                    ContentCodec.decodeText(response.bytes).also {
+                        require(!it.trimStart().startsWith("<!DOCTYPE", true) && !it.trimStart().startsWith("<html", true)) { "该链接返回 HTML，请改用公开 TXT 获取链接" }
+                    }
+                }
+                ContentNovel(book, ContentCodec.splitText(text))
+            }
         }
     }
 
@@ -91,8 +213,8 @@ internal object ContentProviders {
     suspend fun video(source: String, id: String): ContentVideo = withContext(Dispatchers.IO) {
         val provider = videoSources.firstOrNull { it.id == source } ?: error("片源无效")
         require(id.matches(Regex("\\d{1,24}"))) { "影片编号无效" }
-        ContentCodec.parseVod(ContentHttp.text("${provider.url}?ac=detail&ids=${encode(id)}"), source, 1).items.firstOrNull()
-            ?: error("影片已下架，请返回搜索并换源")
+        ContentCodec.parseVod(ContentHttp.text("${provider.url}?ac=detail&ids=${encode(id)}"), source, 1).items.firstOrNull { it.id == id }
+            ?: error("片源未返回所选影片，请返回搜索并换源")
     }
 
     suspend fun songs(source: String, keyword: String, page: Int = 1): ContentPage<ContentSong> = withContext(Dispatchers.IO) {
@@ -121,7 +243,24 @@ internal object ContentProviders {
         }
     }
 
-    /** Resolve on every play, so short-lived audio URLs are never saved as favourites. */
+    suspend fun songUri(context: Context, song: ContentSong): String = withContext(Dispatchers.IO) {
+        when {
+            song.source in setOf("local", "netease", "kuwo") -> songUri(song)
+            song.source == "soundhelix" -> {
+                require(song.id == "1") { "未知示例曲目" }
+                "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+            }
+            else -> {
+                val source = ContentSourceStore.get(context).requireSource(song.source, ContentKind.MUSIC)
+                require(source.protocol == ContentProtocol.AUDIO_RSS) { "音源协议无效" }
+                val response = ContentHttp.get(source.url, maxBytes = 4 * 1024 * 1024)
+                ContentFeedCodec.audioFeed(response.text(), source, response.url, "", 1, allItems = true).items.firstOrNull { it.id == song.id }?.uri
+                    ?: error("节目已移出订阅最近 500 条，收藏记录仍保留；可前往原站查看")
+            }
+        }
+    }
+
+    /** Legacy source resolution remains unchanged for old favourites. */
     suspend fun songUri(song: ContentSong): String = withContext(Dispatchers.IO) {
         when (song.source) {
             "local" -> song.uri.also { require(android.net.Uri.parse(it).scheme == "content") { "本机音乐授权已失效，请重新选择文件" } }

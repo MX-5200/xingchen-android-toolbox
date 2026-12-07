@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application
+        android:name=".features.XingchenApplication"
         android:extractNativeLibs="true"
         android:usesCleartextTraffic="true"
         android:allowBackup="false"

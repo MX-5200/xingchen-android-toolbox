@@ -1,0 +1,89 @@
+{
+  "apk_sha256": "044a140650475707a20af0f17526e10fe7e35734e1983f5f0636a17b25470f7c",
+  "apk_bytes": 112789446,
+  "native": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpeg.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpeg.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libffprobe.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libpython.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libpython.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libqjs.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libandroidx.graphics.path.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libffmpeg.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libffmpeg.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libffprobe.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libpython.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libpython.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libqjs.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    }
+  ],
+  "totals": {
+    "tests": 398,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 32,
+    "hints": 1
+  },
+  "build_result": "BUILD SUCCESSFUL in 7m 58s; 81 actionable tasks: 72 executed, 9 from cache",
+  "inputs": 116
+}

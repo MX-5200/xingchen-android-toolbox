@@ -43,7 +43,8 @@ internal fun NovelContent() {
     val scope = rememberCoroutineScope()
     val request = remember { ContentRequest() }
     val chapterRequest = remember { ContentRequest() }
-    var source by rememberSaveable { mutableStateOf("qq") }
+    var source by rememberSaveable { mutableStateOf("all") }
+    var sourceStatuses by remember { mutableStateOf(emptyList<ContentSourceStatus>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf("search") }
     var submitted by rememberSaveable { mutableStateOf("") }
@@ -76,13 +77,15 @@ internal fun NovelContent() {
         }
     }
     fun search(reset: Boolean = true) {
-        if (query.isBlank()) { request.report("请输入书名或作者"); return }
+        if (reset && query.isBlank()) { request.report("请输入书名或作者"); return }
         val selectedSource = source
         val keyword = if (reset) query.trim() else submitted
         val targetPage = if (reset) 1 else page + 1
-        if (reset) { submitted = keyword; page = 1; result = null }
+        if (reset) { submitted = keyword; page = 1; result = null; sourceStatuses = emptyList() }
         request.run(scope) {
-            val response = ContentProviders.searchBooks(selectedSource, keyword, targetPage)
+            val searchResult = ContentProviders.searchBooks(context, selectedSource, keyword, targetPage)
+            val response = searchResult.page
+            sourceStatuses = searchResult.statuses
             result = if (reset) response else response.copy(items = (result?.items.orEmpty() + response.items).distinctBy { it.key })
             page = targetPage
         }
@@ -207,7 +210,7 @@ internal fun NovelContent() {
         if (stage == 1 && book != null) {
             item {
                 TextButton(onClick = { request.cancel(false); selectedJson = ""; novel = null; stage = 0; shelfRevision++ }) { Text("返回书架与搜索") }
-                ContentHero(if (book.source == "local") "本机阅读" else ContentProviders.novelSources.firstOrNull { it.id == book.source }?.name.orEmpty(), book.title,
+                ContentHero(if (book.source == "local") "本机阅读" else ContentProviders.sourceName(context, book.source), book.title,
                     novel?.book?.author?.takeIf { it.isNotBlank() } ?: book.author.ifBlank { "目录与阅读位置保存在本机" }) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FilledTonalButton(enabled = novel != null && !request.loading, onClick = { current?.let { readChapter(it) } }) { Text("继续阅读") }
@@ -249,22 +252,22 @@ internal fun NovelContent() {
             }
             if (tab == "search") {
                 item {
-                    ContentSourceChips(ContentProviders.novelSources, source) { selected -> if (selected != source) { request.cancel(false); source = selected; result = null; submitted = ""; page = 1 } }
+                    ContentSourceSelector(ContentKind.BOOK, source) { selected -> request.cancel(false); source = selected; result = null; sourceStatuses = emptyList(); submitted = ""; page = 1 }
                     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("书名或作者") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { search() }))
                     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { search() }) { Text("搜索书籍") }
                         if (source == "gutenberg") TextButton(onClick = { query = "l.zh"; search() }) { Text("浏览中文经典") }
                     }
-                    Text(ContentProviders.novelSources.first { it.id == source }.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ContentSearchStatuses(sourceStatuses)
                 }
                 item { ContentLoading(request, "正在搜索书源…"); ContentError(request) { search() } }
                 result?.let { response ->
                     if (response.items.isEmpty() && !request.loading) item { ContentEmpty("没有找到匹配的书籍", "试试更短的书名、作者名，或切换另一个书源。") }
-                    items(response.items, key = { it.key }) { entry -> ContentListCard(entry.title, entry.author.ifBlank { ContentProviders.novelSources.first { it.id == entry.source }.name }, entry.description, entry.cover) { openBook(entry) } }
+                    items(response.items, key = { it.key }) { entry -> ContentListCard(entry.title, listOf(ContentProviders.sourceName(context, entry.source), entry.author).filter(String::isNotBlank).joinToString(" · "), entry.description, entry.cover) { openBook(entry) } }
                     if (response.hasNext) item { OutlinedButton(onClick = { search(false) }, enabled = !request.loading, modifier = Modifier.fillMaxWidth()) { Text("加载更多") } }
                 }
-                if (result == null && !request.loading && request.error == null) item { ContentEmpty("从一个书名开始", "QQ 阅读提供原站公开章节；古腾堡可阅读中文经典和完整公版图书。") }
+                if (result == null && !request.loading && request.error == null) item { ContentEmpty("从一个书名开始", "可同时搜索多个已启用来源；支持中文维基文库、原站公开章节和自定义 TXT 书目。") }
             } else {
                 item { ContentLoading(request, "正在导入…"); ContentError(request) { request.run(scope) { shelf = store.books() } } }
                 if (shelf.isEmpty()) item { ContentEmpty("书架还空着", "搜索一本书加入书架，或导入 TXT；读到的位置会自动记住。") }
