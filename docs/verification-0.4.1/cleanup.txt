@@ -1,0 +1,24 @@
+Cleanup completed 2026-12-07 (Asia/Shanghai).
+Removed only verified regenerable build intermediates/caches and prior Xingchen 0.1.0–0.4.0 delivery directories.
+Kept source checkout, .git history, signing/cached credentials, user data, research archives, verification evidence, and 0.4.1 APK delivery.
+
+Removed allocations:
+- /root/workspace/xingchen/app/build/intermediates: 582205952 bytes
+- /root/workspace/xingchen/app/build/kotlin: 6297600 bytes
+- /root/workspace/xingchen/app/build/tmp: 96256 bytes
+- /root/workspace/xingchen/.gradle: 6052864 bytes
+- /root/workspace/.android-build/gradle-home/caches/9.9.3/transforms: 1006778880 bytes
+- /root/workspace/.android-build/gradle-home/caches/build-cache-1: 61038592 bytes
+- /sdcard/Download/DSH-Go/xingchen-0.1.0-preview-20261206-0523: 146944 bytes
+- /sdcard/Download/DSH-Go/xingchen-0.2.0-preview-20261206: 248832 bytes
+- /sdcard/Download/DSH-Go/xingchen-0.3.0-preview-20261206: 3180032 bytes
+- /sdcard/Download/DSH-Go/xingchen-0.4.0-preview-20261206: 113344000 bytes
+- Total reported allocation removed: 1779389952 bytes (1696.96 MiB).
+
+- Kept: /root/workspace/xingchen/app/build/outputs/apk/preview/app-preview.apk (112906240 bytes allocated).
+- Kept: /sdcard/Download/DSH-Go/xingchen-0.4.1-preview.apk.sha256 (4096 bytes allocated).
+- Kept: /root/workspace/xingchen/.git (3516928 bytes allocated).
+
+Filesystem       1K-blocks      Used Available Use% Mounted on
+/dev/block/dm-18 482658272 199331440 282789964  42% /
+/dev/fuse        482658272 199331440 282789964  42% /storage/emulated

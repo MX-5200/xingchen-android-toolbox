@@ -39,7 +39,7 @@ APK SHA-256：
 
 证书与 0.4.0 Preview 一致。APK 采用安装时解压原生库的配置。此环境无法运行 SDK 自带的 x86_64 `zipalign`，ELF 对齐和未压缩 ZIP 条目的 4 字节对齐均已独立检查。记录了 116 个源码、资源、测试和配置文件的哈希，文件时间均早于或等于 APK 生成时间。
 
-[完整构建日志](verification-0.4.1/build-final.txt) · [构建输入](verification-0.4.1/source-sha256.json) · [测试汇总](verification-0.4.1/test-summary.json) · [Lint XML](verification-0.4.1/lint-results-preview.xml) · [APK 元数据](verification-0.4.1/apk-badging.txt) · [签名](verification-0.4.1/apk-signature.txt) · [ELF 检查](verification-0.4.1/zipalign.txt)
+[完整构建日志](verification-0.4.1/build-final.txt) · [构建输入](verification-0.4.1/source-sha256.json) · [测试汇总](verification-0.4.1/test-summary.json) · [Lint XML](verification-0.4.1/lint-results-preview.xml) · [APK 元数据](verification-0.4.1/apk-badging.txt) · [签名](verification-0.4.1/apk-signature.txt) · [ELF 检查](verification-0.4.1/zipalign.txt) · [清理记录](verification-0.4.1/cleanup.txt)
 
 ## 来源联网验证
 
