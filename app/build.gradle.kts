@@ -14,8 +14,8 @@ android {
         applicationId = "app.xingchen.toolbox"
         minSdk = 33
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.4.1-preview"
+        versionCode = 6
+        versionName = "0.5.0-preview"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         androidResources.localeFilters += arrayOf("zh", "en")
     }
@@ -65,6 +65,10 @@ dependencies {
     implementation("androidx.media3:media3-session:1.11.1")
     implementation("org.jsoup:jsoup:1.24.1")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // Bundled OCR models work without an initial Google Play Services model download.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
 }

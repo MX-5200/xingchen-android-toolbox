@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 APK = ROOT / "app/build/outputs/apk/preview/app-preview.apk"
-OUTPUT = ROOT / "docs/verification-0.4.1"
-LOG = ROOT / "app/build/xingchen-0.4.1-final.log"
+OUTPUT = ROOT / "docs/verification-0.5.0"
+LOG = ROOT / "app/build/xingchen-0.5.0-final.log"
 
 
 def digest(path):
@@ -47,7 +47,7 @@ def main():
         })
         shutil.copyfile(source, OUTPUT / source.name)
     totals = {key: sum(suite[key] for suite in suites) for key in keys}
-    assert totals == dict(tests=398, failures=0, errors=0, skipped=0), totals
+    assert totals == dict(tests=527, failures=0, errors=0, skipped=0), totals
     for source in ROOT.glob("app/build/reports/lint-results-preview.*"):
         if source.suffix in {".html", ".xml", ".sarif", ".txt"}:
             content = source.read_text().replace("file://" + str(ROOT) + "/", "").replace(str(ROOT) + "/", "")
@@ -68,7 +68,7 @@ def main():
     assert "909322de5c1e3f85546cd1ef8db4cee4cb72fc7b19612554b7a349e481f066a9" in signature
     save("apk-signature.txt", signature)
     badging = command("aapt", "dump", "badging", str(APK))
-    assert "name='app.xingchen.toolbox' versionCode='5' versionName='0.4.1-preview'" in badging
+    assert "name='app.xingchen.toolbox' versionCode='6' versionName='0.5.0-preview'" in badging
     assert "sdkVersion:'33'" in badging and "native-code: 'arm64-v8a' 'x86_64'" in badging
     save("apk-badging.txt", badging)
     manifest = command("aapt", "dump", "xmltree", str(APK), "AndroidManifest.xml")
@@ -102,7 +102,7 @@ def main():
                     assert loads and all(segment[7] >= 16384 and (segment[3] - segment[2]) % 16384 == 0 for segment in loads), item.filename
                     detail = "ELF PT_LOAD " + ", ".join(hex(segment[7]) for segment in loads)
                 native.append({"name": item.filename, "type": detail, "zip_method": item.compress_type})
-        assert len(native) == 14 and sum("ELF" in item["type"] for item in native) == 10
+        assert len(native) == 16 and sum("ELF" in item["type"] for item in native) == 12
         licenses = [name for name in archive.namelist() if name.startswith("assets/licenses/")]
         assert any(name.endswith("NOTICE.txt") for name in licenses), licenses
         save("apk-payload.txt", "\n".join(dex + licenses + [item["name"] for item in native]) + "\n")

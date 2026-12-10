@@ -21,6 +21,15 @@ class UtilityCatalogTest {
         assertTrue(NativeToolCatalog.tools.contains(compare))
     }
 
+    @Test fun documentAndBatchImageWorkflowsAreReachableFromCatalog() {
+        listOf("pdf_organize" to ToolCategory.OFFICE, "batch_image" to ToolCategory.IMAGE).forEach { (id, category) ->
+            val tool = ToolCatalog.find(id) ?: error("Missing workflow: $id")
+            assertTrue(tool.nativePage)
+            assertEquals(category, tool.category)
+            assertEquals(1, ToolCatalog.tools.count { it.id == id })
+        }
+    }
+
     @Test fun timestampRemainsInItsExistingCategoryWithoutDuplicateEntry() {
         assertEquals(1, ToolCatalog.tools.count { it.id == "timestamp" })
         assertEquals(ToolCategory.TIME, ToolCatalog.find("timestamp")!!.category)

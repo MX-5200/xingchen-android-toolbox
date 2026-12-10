@@ -33,8 +33,32 @@ internal fun NativeToolScreen(
             Box(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(sceneBackdrop) else Modifier)) {
                 NebulaCanvas(Modifier.fillMaxSize())
             }
-            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding().padding(top = 68.dp)) {
+            Scaffold(
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                topBar = {
+                    GlassCard(
+                        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "返回") }
+                            Text(tool.title, Modifier.weight(1f), maxLines = 1,
+                                overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                            IconButton(onClick = onFavorite) {
+                                Icon(if (favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                                    if (favorite) "取消收藏" else "收藏工具",
+                                    tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            ) { innerPadding ->
+            Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()) {
                 when (tool.id) {
+                    "batch_image" -> BatchImageContent()
+                    "pdf_organize" -> PdfOrganizeContent()
                     "image_compress" -> ImageConvertContent()
                     "text_compare" -> TextCompareContent()
                     "image_stitch", "image_watermark", "image_split", "pdf_images" -> MediaToolContent(tool)
@@ -45,6 +69,12 @@ internal fun NativeToolScreen(
                     "temp_mail" -> TempMailContent()
                     "qr_code" -> QrCodeContent()
                     "file_hash" -> FileHashContent()
+                    "archive_zip" -> ArchiveContent()
+                    "focus_timer" -> FocusTimerContent()
+                    "local_media" -> LocalMediaContent()
+                    "image_ocr" -> OcrContent()
+                    "image_edit" -> ImageEditContent()
+                    "batch_rename" -> BatchRenameContent()
                     "audio_extract" -> AudioExtractContent()
                     "pdf_viewer" -> PdfReaderContent()
                     "notes", "todo" -> NotebookContent(tool.id)
@@ -58,18 +88,6 @@ internal fun NativeToolScreen(
                     "device_info" -> DeviceInfoContent()
                 }
             }
-        }
-        GlassCard(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 14.dp, vertical = 6.dp), shape = RoundedCornerShape(24.dp)
-        ) {
-            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "返回") }
-                Text(tool.title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                IconButton(onClick = onFavorite) {
-                    Icon(if (favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                        if (favorite) "取消收藏" else "收藏工具", tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             }
         }
     }

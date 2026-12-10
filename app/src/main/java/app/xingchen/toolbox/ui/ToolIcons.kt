@@ -57,6 +57,10 @@ import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.xingchen.toolbox.tools.ToolCategory
 
@@ -68,8 +72,14 @@ fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     "temp_mail" -> Icons.Outlined.MarkEmailUnread
     "qr_code" -> Icons.Outlined.QrCode2
     "file_hash" -> Icons.Outlined.FactCheck
+    "archive_zip" -> Icons.Outlined.Storage
+    "focus_timer" -> Icons.Outlined.Timer
+    "local_media" -> Icons.Outlined.VideoLibrary
+    "image_ocr" -> Icons.Outlined.PhotoCamera
+    "image_edit" -> Icons.Outlined.Edit
+    "batch_rename" -> Icons.Outlined.FormatListNumbered
     "audio_extract" -> Icons.Outlined.AudioFile
-    "image_compress" -> Icons.Outlined.Compress
+    "image_compress", "batch_image" -> Icons.Outlined.Compress
     "text_compare" -> Icons.Outlined.CompareArrows
     "notes" -> Icons.Outlined.NoteAlt
     "todo" -> Icons.Outlined.Checklist
@@ -77,7 +87,7 @@ fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     "habit_tracker" -> Icons.Outlined.EventAvailable
     "timetable" -> Icons.Outlined.CalendarMonth
     "ledger" -> Icons.Outlined.CurrencyYuan
-    "pdf_images", "pdf_viewer" -> Icons.Outlined.PictureAsPdf
+    "pdf_images", "pdf_viewer", "pdf_organize" -> Icons.Outlined.PictureAsPdf
     "stopwatch" -> Icons.Outlined.Timer
     "scoreboard" -> Icons.Outlined.SportsScore
     "spirit_level" -> Icons.Outlined.ScreenRotation

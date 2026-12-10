@@ -10,6 +10,17 @@ class VideoParseCodecTest {
         assertFalse(message.contains("native dependency unavailable"))
     }
 
+    @Test fun nativeLoadingAndStaticInitializationHaveDifferentRecoveryMessages() {
+        val native = VideoParseEngine.errorMessage(UnsatisfiedLinkError("/private/library.so token=private"))
+        val init = VideoParseEngine.errorMessage(ExceptionInInitializerError("private initializer input"))
+        assertTrue(native.contains("UnsatisfiedLinkError"))
+        assertTrue(init.contains("初始化失败"))
+        assertNotEquals(native, init)
+        assertFalse(native.contains("/private"))
+        assertFalse(native.contains("token=private"))
+        assertFalse(init.contains("private initializer input"))
+    }
+
     @Test fun shareTextExtractsHttpLinkWithoutChinesePunctuation() {
         assertEquals("https://v.douyin.com/abcd/", VideoParseCodec.link("复制这段打开看看 https://v.douyin.com/abcd/。"))
         assertEquals("https://example.org/watch?a=1&b=2", VideoParseCodec.link("https://example.org/watch?a=1&b=2"))

@@ -314,6 +314,7 @@ internal class UtilityTask(private val scope: CoroutineScope, private val waitin
     var running by mutableStateOf(false); private set
     var label by mutableStateOf(""); private set
     var bytesProgress by mutableStateOf(false); private set
+    var countProgress by mutableStateOf(false); private set
     var message by mutableStateOf<String?>(null); private set
     var error by mutableStateOf(false); private set
     val progress = MutableStateFlow<UtilityProgress?>(null)
@@ -322,10 +323,10 @@ internal class UtilityTask(private val scope: CoroutineScope, private val waitin
         set(value) { waiting.value = value }
     val busy: Boolean get() = running || choosingDestination
     private var job: Job? = null
-    fun start(label: String, bytesProgress: Boolean = false,
+    fun start(label: String, bytesProgress: Boolean = false, countProgress: Boolean = false,
         cancellationMessage: String = "已取消；未完成的本次缓存结果会清理", block: suspend () -> Unit) {
         if (busy) return
-        running = true; this.label = label; this.bytesProgress = bytesProgress; clearMessage(); progress.value = null
+        running = true; this.label = label; this.bytesProgress = bytesProgress; this.countProgress = countProgress; clearMessage(); progress.value = null
         job = scope.launch {
             try { withUtilityComponentErrors { block() } }
             catch (cancelled: CancellationException) { message = cancellationMessage; error = false; throw cancelled }
@@ -359,11 +360,10 @@ internal fun UtilityTaskStatus(task: UtilityTask) {
                 if (current != null && total != null && total > 0) {
                     val fraction = (current.completed.toDouble() / total).coerceIn(0.0, 1.0).toFloat()
                     LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-                    Text(if (task.bytesProgress) "${utilityBytes(current.completed)} / ${utilityBytes(total)} · ${(fraction * 100).toInt()}%"
-                        else "已处理 ${utilityDuration(current.completed / 1000)} · ${(fraction * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+                    Text(when { task.bytesProgress -> "${utilityBytes(current.completed)} / ${utilityBytes(total)} · ${(fraction * 100).toInt()}%"; task.countProgress -> "已处理 ${current.completed} / $total 项 · ${(fraction * 100).toInt()}%"; else -> "已处理 ${utilityDuration(current.completed / 1000)} · ${(fraction * 100).toInt()}%" }, style = MaterialTheme.typography.bodySmall)
                 } else {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
-                    current?.let { Text(if (task.bytesProgress) "已读取 ${utilityBytes(it.completed)}" else "正在准备媒体数据…", style = MaterialTheme.typography.bodySmall) }
+                    current?.let { Text(when { task.bytesProgress -> "已读取 ${utilityBytes(it.completed)}"; task.countProgress -> "已处理 ${it.completed} 项"; else -> "正在准备媒体数据…" }, style = MaterialTheme.typography.bodySmall) }
                 }
                 OutlinedButton(onClick = task::cancel) { Text("取消任务") }
             }

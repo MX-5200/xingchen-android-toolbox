@@ -71,4 +71,9 @@ The independent Xingchen application does not incorporate another application's 
 
 The independently authored Xingchen source retains its Apache-2.0 grant. The distributed APK incorporates GPL-3.0 components, so the combined binary is distributed under GPL-3.0 terms; do not describe the combined APK as Apache-only. This is a source-available build with no technical restriction on replacing or rebuilding its dependencies. The Gradle coordinates are pinned and the project build scripts are supplied with the source archive. Unmodified dependency sources and native rebuilding instructions are available at the upstream references above. The GPL and jsoup license texts are also bundled in the APK and exposed by the in-app license screen.
 
+## Document and OCR components added in 0.5.0
+
+- PdfBox-Android `2.0.27.0`, Apache-2.0: https://github.com/TomRoush/PdfBox-Android. Bundles PDFBox/FontBox and CMap/font resources; upstream notices and individual resource licenses remain applicable. Its Bouncy Castle `1.72` dependencies retain their upstream licenses: https://www.bouncycastle.org/licence.html.
+- Google ML Kit bundled text recognition `16.0.1` and Chinese text recognition `16.0.1`: https://developers.google.com/ml-kit/terms. These proprietary SDK/model components are governed by Google's terms and are not represented as Apache-2.0 source. OCR image processing uses the bundled on-device models; app source remains rebuildable with replaceable dependencies.
+
 No public content service is affiliated with or operated by Xingchen. A service returning an item does not grant a separate content license. The application does not embed login cookies, paid access keys, the reference APK's private cryptographic material, or a proxy for bypassing source authentication. The original reference application's name and assets are not redistributed.

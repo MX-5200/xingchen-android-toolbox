@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.ArchiveLogicTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:48:48.802Z" hostname="localhost" time="0.655">
+  <properties/>
+  <testcase name="inspectingTraversalDoesNotCreateAnythingOutsideNewCache" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.09"/>
+  <testcase name="localNamesDescriptorsOverlapsAndTruncationAreNotTrusted" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.013"/>
+  <testcase name="duplicateCaseUnicodeAndAncestorTypeCollisionsAreRejected" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.031"/>
+  <testcase name="deselectingOneDescendantAfterSelectAllKeepsOtherFilesAndDoesNotReincludeIt" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.009"/>
+  <testcase name="actualByteBudgetCrcAndZeroByteReadAreIndependentOfHeaders" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.004"/>
+  <testcase name="chineseUtf8BrowseSelectionAndRepackKeepHierarchyAndBytes" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.02"/>
+  <testcase name="headerSizeRatioAndEntryCountLimitsAreCheckedBeforeInflation" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.364"/>
+  <testcase name="compressAndRepackDoNotOwnCallerOutputAndCancelDuringPayload" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.012"/>
+  <testcase name="extractionPreservesEmptyFilesDirectoriesAndSelectedBytes" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.016"/>
+  <testcase name="deterministicConflictNamesAndZipNamesIgnoreTurkishLocale" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.012"/>
+  <testcase name="storedPayloadCorruptionIsCaughtByCrcBeforeExport" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.007"/>
+  <testcase name="compressionDeduplicatesDocumentNamesWithoutChangingInputAndKeepsEmptyFiles" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.007"/>
+  <testcase name="symlinkDeviceAndDirectoryAttributeMismatchAreRejected" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.009"/>
+  <testcase name="forbiddenPathsNeverBecomeFilesystemTargets" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.003"/>
+  <testcase name="exactBudgetWorksAndOverrunIsRejectedBeforeWritingPastLimit" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.001"/>
+  <testcase name="cancellationAfterReadAndAtEofPropagatesWithoutClaimingSuccessOrClosingCallerStreams" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.003"/>
+  <testcase name="browsingIncludesImplicitFoldersAndSearchesWholePaths" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.005"/>
+  <testcase name="oldChineseNamesRequireExplicitEncodingButUtf8FlagWins" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.012"/>
+  <testcase name="symbolicLinkExtractionRootIsNeverFollowed" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.004"/>
+  <testcase name="emptyArchiveInvalidSelectionAndStaleLengthDoNotProduceResults" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.007"/>
+  <testcase name="encryptionUnsupportedMethodSplitAndZip64AreReadableRejections" classname="app.xingchen.toolbox.features.ArchiveLogicTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

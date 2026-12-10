@@ -1,12 +1,14 @@
 package app.xingchen.toolbox.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -41,57 +43,78 @@ internal data class GlassAppearance(
 
 internal val LocalGlassAppearance = staticCompositionLocalOf<GlassAppearance?> { null }
 
-/** Full-depth, dispersed lens optics; interactive cards use upstream touch-following light. */
+/** A shared surface contract keeps tool content identical across all visual styles. */
 @Composable
 internal fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(22.dp),
+    shape: Shape = when (LocalXingchenUiStyle.current) {
+        XingchenUiStyle.LIQUID_GLASS -> RoundedCornerShape(22.dp)
+        XingchenUiStyle.MATERIAL -> RoundedCornerShape(26.dp)
+        XingchenUiStyle.MINIMAL -> RoundedCornerShape(12.dp)
+    },
     tint: Color = MaterialTheme.colorScheme.surface,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val appearance = LocalGlassAppearance.current
-    val isGlass = appearance?.enabled == true
-    val transparency = appearance?.transparency?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.55f
+    val style = LocalXingchenUiStyle.current
+    val isGlass = appearance?.enabled == true && style.usesGlass
+    if (!isGlass) {
+        val minimal = style == XingchenUiStyle.MINIMAL
+        Surface(
+            modifier = modifier,
+            shape = shape,
+            color = tint,
+            contentColor = contentColorFor(tint),
+            tonalElevation = if (minimal) 0.dp else 2.dp,
+            shadowElevation = if (minimal) 0.dp else if (onClick != null) 2.dp else 1.dp,
+            border = if (minimal) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
+        ) {
+            Column(
+                modifier = if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier,
+                content = content
+            )
+        }
+        return
+    }
+
+    // No backdrop, highlight state or gesture animation is allocated by either solid style.
+    val glass = checkNotNull(appearance)
+    val transparency = glass.transparency.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.55f
     val surfaceAlpha = 0.68f - 0.58f * transparency
     val animationScope = rememberCoroutineScope()
-    val reduced by rememberUpdatedState(appearance?.reduceMotion ?: false)
+    val reduced by rememberUpdatedState(glass.reduceMotion)
     val interactive = remember(animationScope) {
         InteractiveHighlight(animationScope, reducedMotion = { reduced })
     }
-    val rim = MaterialTheme.colorScheme.outline.copy(alpha = if (isGlass) 0.14f else 0.10f)
-    val surface = if (isGlass) {
-        Modifier.drawBackdrop(
-            backdrop = appearance!!.scene,
-            shape = { shape },
-            effects = {
-                vibrancy()
-                // Keep detail available for the 24dp optical depth instead of hiding it in blur.
-                blur(2.dp.toPx())
-                lens(20.dp.toPx(), 24.dp.toPx(), chromaticAberration = true)
-            },
-            highlight = { Highlight.Default.copy(alpha = 0.8f) },
-            shadow = { Shadow(radius = 10.dp, alpha = 0.12f) },
-            innerShadow = { InnerShadow(radius = 4.dp, alpha = 0.12f) },
-            layerBlock = if (onClick != null && !reduced) ({
-                val progress = interactive.pressProgress
-                val scale = 1f + (4.dp.toPx() / size.height.coerceAtLeast(1f)) * progress
-                scaleX = scale
-                scaleY = scale
-                val extent = size.minDimension.coerceAtLeast(1f)
-                translationX = extent * tanh(0.05f * interactive.offset.x / extent)
-                translationY = extent * tanh(0.05f * interactive.offset.y / extent)
-            }) else null,
-            onDrawSurface = { drawRect(tint.copy(alpha = surfaceAlpha)) }
-        )
-    } else Modifier.background(tint, shape)
-
+    val surface = Modifier.drawBackdrop(
+        backdrop = glass.scene,
+        shape = { shape },
+        effects = {
+            vibrancy()
+            blur(2.dp.toPx())
+            lens(20.dp.toPx(), 24.dp.toPx(), chromaticAberration = true)
+        },
+        highlight = { Highlight.Default.copy(alpha = 0.8f) },
+        shadow = { Shadow(radius = 10.dp, alpha = 0.12f) },
+        innerShadow = { InnerShadow(radius = 4.dp, alpha = 0.12f) },
+        layerBlock = if (onClick != null && !reduced) ({
+            val progress = interactive.pressProgress
+            val scale = 1f + (4.dp.toPx() / size.height.coerceAtLeast(1f)) * progress
+            scaleX = scale
+            scaleY = scale
+            val extent = size.minDimension.coerceAtLeast(1f)
+            translationX = extent * tanh(0.05f * interactive.offset.x / extent)
+            translationY = extent * tanh(0.05f * interactive.offset.y / extent)
+        }) else null,
+        onDrawSurface = { drawRect(tint.copy(alpha = surfaceAlpha)) }
+    )
     Column(
         modifier.then(surface)
-            .then(if (isGlass && onClick != null) interactive.modifier else Modifier)
-            .border(0.6.dp, rim, shape)
+            .then(if (onClick != null) interactive.modifier else Modifier)
+            .border(0.6.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.14f), shape)
             .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier)
-            .then(if (isGlass && onClick != null) interactive.gestureModifier else Modifier),
+            .then(if (onClick != null) interactive.gestureModifier else Modifier),
         content = content
     )
 }

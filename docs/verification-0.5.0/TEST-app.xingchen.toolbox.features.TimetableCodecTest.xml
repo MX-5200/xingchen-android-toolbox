@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.TimetableCodecTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:48:53.301Z" hostname="localhost" time="0.084">
+  <properties/>
+  <testcase name="settingTermStartPreservesCoursesAndRejectsNonMondaysAndYearOverflow" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.005"/>
+  <testcase name="byteLimitUsesUtf8BytesAndAcceptsTheExactBoundary" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.017"/>
+  <testcase name="weekForUsesMondayBoundariesAndStopsAfterThirtyWeeks" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.0"/>
+  <testcase name="courseValidationEnforcesDayTimeAndWeekBounds" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.002"/>
+  <testcase name="unicodeStateRoundTripPreservesEveryCourseFieldAndAllowsOverlaps" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="parityMustBeKnownAndHaveAnOccurrenceWithinTheSelectedRange" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="courseFilteringRejectsOutOfRangeQueries" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.0"/>
+  <testcase name="courseCountBoundIsEnforcedWithoutTruncation" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.011"/>
+  <testcase name="titleAndLocationNormalizationPreservesUnicodeAndEnforcesLimits" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="duplicateCourseIdsAreRejectedByEncodeAndDecode" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.002"/>
+  <testcase name="weekForHandlesYearAndLeapDayTransitionsWithoutTimezoneAssumptions" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.0"/>
+  <testcase name="everyEngineEntryPointRejectsMalformedInputState" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="termStartRequiresMondayWithinSupportedYearsInBothDirections" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.002"/>
+  <testcase name="savingUpdatingAndDeletingPreservesOrderTermAndOriginalState" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="datesRequireCanonicalIsoFormatAndRealGregorianDays" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="schemaDoesNotCoerceWrongStringArrayOrTermDateTypes" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.004"/>
+  <testcase name="rootSchemaRequiresAllFieldsAndRejectsUnknownFieldsAndTrailingContent" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.003"/>
+  <testcase name="conflictsIgnoreSelfAdjacencyOtherDaysOppositeParityAndDisjointWeekRanges" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="savingAllowsOverlapsButRejectsInvalidCoursesAndCapacityOverflow" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.004"/>
+  <testcase name="timeInputDoesNotTrimCoerceOrAcceptOutOfRangeComponents" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="courseValidationRequiresCanonicalStringsAndSafeBoundedIds" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.002"/>
+  <testcase name="decodingValidatesCanonicalStringsAndCourseSemantics" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.002"/>
+  <testcase name="courseSchemaRequiresExactlyAllNineFields" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.003"/>
+  <testcase name="courseFilteringHonorsDayRangeParityAndAllThreeSortKeys" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.002"/>
+  <testcase name="allTimeValuesRoundTripIncludingEndOfDay" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.004"/>
+  <testcase name="conflictsRequireAnActualCommonWeekAndStrictTimeOverlap" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.001"/>
+  <testcase name="versionAndNumericFieldsRejectFractionsExponentStringsBooleansAndOverflow" classname="app.xingchen.toolbox.features.TimetableCodecTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

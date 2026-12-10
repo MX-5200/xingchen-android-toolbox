@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.UtilityLogicTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:48:53.923Z" hostname="localhost" time="0.113">
+  <properties/>
+  <testcase name="ignoreOptionsAreExplicitAndPreserveInternalWhitespace" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.003"/>
+  <testcase name="measuredSizeCanIncreaseAndNeverPromisesAQualityRatio" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="imageCopyCancellationAtEndOfInputCannotReturnSuccess" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.004"/>
+  <testcase name="imagePlanEnforcesPixelBudgetAndAspectRatio" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="imagePlanNeverEnlargesOrLosesThinEdges" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.0"/>
+  <testcase name="imageCopyAcceptsExactByteLimitWithABoundedBuffer" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.002"/>
+  <testcase name="replacementIsDeterministicDeletionThenAdditionWithBothLineNumbers" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.003"/>
+  <testcase name="limitsRejectInsteadOfTruncatingAndExactLineLimitWorks" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.006"/>
+  <testcase name="cancellationEscapesBeforeReturningPartialComparison" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.003"/>
+  <testcase name="imageCopyRejectsOversizeBeforeWritingBeyondLimit" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="imageCopyMakesProgressAfterZeroByteReadsWithoutOwningStreams" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.003"/>
+  <testcase name="imageCopyCancellationDuringReadStopsBeforeWritingThatChunk" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="comparisonNormalizesAllLineEndingsButKeepsFinalEmptyLine" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="fullMatrixAtBothLimitsRetainsAnExactMinimalEditScript" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.069"/>
+  <testcase name="imageQualityAndMimeContractsAreExplicit" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="imageCopyRejectsEmptyInputWithoutWriting" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="componentGuardPreservesCancellationOrdinaryExceptionsAndOtherFatalErrors" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.0"/>
+  <testcase name="imagePlanRejectsInvalidSizesBombsAndBudgets" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.002"/>
+  <testcase name="emptyTextsHaveNoPhantomLines" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.0"/>
+  <testcase name="nativeComponentLinkageFailuresBecomeReadableErrorsWithTheirCause" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="unicodeCaseComparisonHandlesGreekFinalSigma" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="caseRulesDoNotDependOnPhoneLocale" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.0"/>
+  <testcase name="componentGuardReturnsNormalResults" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.001"/>
+  <testcase name="repeatedLinesProduceAnExactMinimalEditScript" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.0"/>
+  <testcase name="reportsCarryRulesLineNumbersAndOptionalUnchangedContext" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.002"/>
+  <testcase name="eitherSideCanBeEmptyWithoutInventedReplacementLines" classname="app.xingchen.toolbox.features.UtilityLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

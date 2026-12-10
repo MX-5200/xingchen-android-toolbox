@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.TempMailCodecTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:48:53.164Z" hostname="localhost" time="0.131">
+  <properties/>
+  <testcase name="ymHomepageInboxReallyHasNoSuccessField" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.004"/>
+  <testcase name="normalizesOnlyDomainAndRejectsMalformedAddresses" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.027"/>
+  <testcase name="ymCreationAndSessionParsingNeverUsePreviousSession" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.001"/>
+  <testcase name="prefixSupportsPastedAddressWithoutAppendingItsDomain" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.001"/>
+  <testcase name="generatedOriginalMailboxRequiresAddressAndCredential" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.003"/>
+  <testcase name="verificationCodesPreferContextAndDoNotSplitLongNumbers" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.003"/>
+  <testcase name="originalMessagesConvertHtmlAndPreferExplicitPlainText" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.005"/>
+  <testcase name="plainTextRemovesActiveElementsAndDecodesUnicodeEntities" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.001"/>
+  <testcase name="deduplicatesIdsSkipsMissingIdsAndSortsByReceivedTime" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.002"/>
+  <testcase name="boundsMalformedOrHugeResponsesAndBodyLengths" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.075"/>
+  <testcase name="ymDomainsComeFromActualDomainSelectOnly" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.002"/>
+  <testcase name="serviceErrorMessagesNeverEchoResponseAddressesOrTokens" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.0"/>
+  <testcase name="ymDetailParsesActualFieldNamesAndAttachmentNamesOnly" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.001"/>
+  <testcase name="originalDomainsUsesPublicDomainsAndRejectsHtml" classname="app.xingchen.toolbox.features.TempMailCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

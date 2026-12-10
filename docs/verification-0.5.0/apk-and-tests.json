@@ -1,0 +1,99 @@
+{
+  "apk_sha256": "e24a1330a3777286279ec770c0a96f1ac3987badefbd863aaf7b9f3f75d24173",
+  "apk_bytes": 131132290,
+  "native": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpeg.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpeg.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libffprobe.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libmlkit_google_ocr_pipeline.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libpython.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libpython.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/arm64-v8a/libqjs.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libandroidx.graphics.path.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libffmpeg.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libffmpeg.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libffprobe.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libmlkit_google_ocr_pipeline.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libpython.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libpython.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8
+    },
+    {
+      "name": "lib/x86_64/libqjs.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8
+    }
+  ],
+  "totals": {
+    "tests": 527,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 49,
+    "hints": 3
+  },
+  "build_result": "BUILD SUCCESSFUL in 9m 22s; 81 actionable tasks: 11 executed, 70 up-to-date",
+  "inputs": 148
+}

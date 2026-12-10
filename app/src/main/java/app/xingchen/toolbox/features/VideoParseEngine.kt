@@ -50,18 +50,65 @@ object VideoParseEngine {
 
     suspend fun initialize(context: Context) = initializationMutex.withLock {
         if (youtubeInitialized) return@withLock
-        runInterruptible(Dispatchers.IO) {
-            YoutubeDL.init(context.applicationContext)
+        engineStage(context, "YoutubeDL.init") {
+            runInterruptible(Dispatchers.IO) {
+                YoutubeDL.init(context.applicationContext)
+            }
         }
         youtubeInitialized = true
     }
 
+    /** Keep the original failure for diagnosis; cancellation is never a component failure. */
+    internal suspend fun <T> engineStage(context: Context, stage: String, block: suspend () -> T): T {
+        try {
+            return block()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: LinkageError) {
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                CrashReportStore.recordDiagnostic(context, "视频引擎 · $stage", failure)
+            }
+            throw failure
+        } catch (failure: Exception) {
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                CrashReportStore.recordDiagnostic(context, "视频引擎 · $stage", failure)
+            }
+            throw failure
+        }
+    }
+
+    /** Runs the installed runtime without contacting a content provider. */
+    suspend fun selfTest(context: Context): String {
+        initialize(context)
+        val id = "selftest-${UUID.randomUUID()}"
+        return engineStage(context, "YoutubeDL.execute · 自检") {
+            try {
+                val response = withTimeout(30_000) {
+                    runInterruptible(Dispatchers.IO) {
+                        YoutubeDL.execute(YoutubeDLRequest(listOf("--version")), id, null)
+                    }
+                }
+                val version = response.out.trim().take(100)
+                check(version.isNotBlank()) { "引擎自检未返回版本号" }
+                "Python / yt-dlp 已成功启动 · $version"
+            } finally {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                    try { YoutubeDL.destroyProcessById(id) }
+                    catch (_: LinkageError) { }
+                    catch (_: Exception) { }
+                }
+            }
+        }
+    }
+
     suspend fun update(context: Context): String {
         initialize(context)
-        return withTimeout(180_000) {
-            runInterruptible(Dispatchers.IO) {
-                val status = YoutubeDL.updateYoutubeDL(context.applicationContext)
-                if (status == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) "引擎已是最新版" else "yt-dlp 引擎已更新"
+        return engineStage(context, "YoutubeDL.update") {
+            withTimeout(180_000) {
+                runInterruptible(Dispatchers.IO) {
+                    val status = YoutubeDL.updateYoutubeDL(context.applicationContext)
+                    if (status == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) "引擎已是最新版" else "yt-dlp 引擎已更新"
+                }
             }
         }
     }
@@ -73,7 +120,9 @@ object VideoParseEngine {
             .addOption("--no-playlist").addOption("--socket-timeout", 20).addOption("--retries", 1)
             .addOption("--no-warnings").addOption("--ignore-config")
         return try {
-            val raw = withTimeout(120_000) { runInterruptible(Dispatchers.IO) { YoutubeDL.execute(request, id, null).out } }
+            val raw = engineStage(context, "YoutubeDL.execute · 解析") {
+                withTimeout(120_000) { runInterruptible(Dispatchers.IO) { YoutubeDL.execute(request, id, null).out } }
+            }
             withContext(Dispatchers.Default) { VideoParseCodec.ytdlp(raw.trim(), link) }
         } finally {
             withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
@@ -184,7 +233,13 @@ object VideoParseEngine {
     }
 
     fun errorMessage(error: Throwable): String {
-        if (error is LinkageError) return "视频引擎组件无法加载；请更新应用或改用支持的链接，不要反复重试"
+        if (error is LinkageError) return when (error) {
+            is UnsatisfiedLinkError -> "视频原生库无法加载；请在故障报告中查看具体原因（UnsatisfiedLinkError）"
+            is NoClassDefFoundError -> "视频引擎依赖无法加载；请在故障报告中查看具体原因（NoClassDefFoundError）"
+            is NoSuchMethodError, is NoSuchFieldError -> "视频引擎依赖版本不兼容；具体原因已记录到故障报告"
+            is ExceptionInInitializerError -> "视频引擎初始化失败；具体原因已记录到故障报告，更新站点规则不能修复此问题"
+            else -> "视频引擎组件无法加载；具体原因已记录到故障报告"
+        }
         if (error is kotlinx.coroutines.TimeoutCancellationException) return "解析超时，请稍后重试或切换解析方式"
         val message = error.message.orEmpty()
         return when {

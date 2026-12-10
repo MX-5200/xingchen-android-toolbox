@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.VideoDownloadRulesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:48:54.038Z" hostname="localhost" time="0.004">
+  <properties/>
+  <testcase name="coverAloneCannotBecomeSuccessfulVideo" classname="app.xingchen.toolbox.features.VideoDownloadRulesTest" time="0.002"/>
+  <testcase name="explicitImageDownloadKeepsOnlyTheImage" classname="app.xingchen.toolbox.features.VideoDownloadRulesTest" time="0.0"/>
+  <testcase name="subtitleOnlySuccessFromUpstreamIsRejected" classname="app.xingchen.toolbox.features.VideoDownloadRulesTest" time="0.0"/>
+  <testcase name="mergedMediaKeepsSubtitlesAndExcludesFragmentsAndMetadata" classname="app.xingchen.toolbox.features.VideoDownloadRulesTest" time="0.0"/>
+  <testcase name="extractedAudioMustContainAnAudioFile" classname="app.xingchen.toolbox.features.VideoDownloadRulesTest" time="0.001"/>
+  <testcase name="unmergedTracksAndTemporaryFragmentsAreNotCompletedVideo" classname="app.xingchen.toolbox.features.VideoDownloadRulesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

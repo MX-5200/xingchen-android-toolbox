@@ -194,6 +194,20 @@ internal fun VideoParseContent() {
         }
         item {
             OutlinedButton(enabled = !busy && !downloading.busy, onClick = {
+                busy = true; error = null; notice = null
+                job = scope.launch {
+                    try { notice = VideoParseEngine.selfTest(context) }
+                    catch (e: kotlinx.coroutines.TimeoutCancellationException) { error = "引擎自检超时，具体阶段已记录" }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: LinkageError) { error = VideoParseEngine.errorMessage(e) }
+                    catch (e: Exception) { error = VideoParseEngine.errorMessage(e) }
+                    finally { busy = false }
+                }
+            }, modifier = Modifier.fillMaxWidth()) { Text("检查视频引擎") }
+            Text("自检直接启动本机 Python / yt-dlp，不请求视频站点。失败时可到「我的 → 故障报告」查看具体阶段。",
+                Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(enabled = !busy && !downloading.busy, onClick = {
                 busy = true; error = null
                 job = scope.launch {
                     try { notice = VideoParseEngine.update(context) }

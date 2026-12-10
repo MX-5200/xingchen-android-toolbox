@@ -26,4 +26,6 @@ https://github.com/androidx/media
 https://github.com/jhy/jsoup/tree/jsoup-1.24.1
 https://github.com/zxing/zxing
 
+Preview 0.5.0 adds PdfBox-Android 2.0.27.0 (Apache-2.0, https://github.com/TomRoush/PdfBox-Android) and Google ML Kit bundled Latin text recognition 16.0.1 / Chinese text recognition 16.0.1 (Google ML Kit terms, https://developers.google.com/ml-kit/terms). ML Kit is a proprietary component; it is not described as Apache-licensed. Its bundled models perform OCR on the device. PDFBox includes its upstream font/CMap resources and dependency notices.
+
 The bundled Python runtime, FFmpeg, yt-dlp and their dependencies retain their individual upstream copyrights and licenses. Online providers are external services; their public APIs do not imply affiliation or grant rights to their content.

@@ -1,0 +1,20 @@
+SDK zipalign is x86_64 and cannot run on this aarch64 host.
+Independent ZIP check: all stored entries satisfy 4-byte alignment.
+Native entries are ZIP-deflated; extractNativeLibs=true.
+Independent program-header check: all top-level ELF LOAD segments satisfy 16 KiB alignment.
+lib/arm64-v8a/libandroidx.graphics.path.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000
+lib/arm64-v8a/libffmpeg.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/arm64-v8a/libffmpeg.zip.so: ZIP runtime resource container
+lib/arm64-v8a/libffprobe.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/arm64-v8a/libmlkit_google_ocr_pipeline.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000
+lib/arm64-v8a/libpython.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/arm64-v8a/libpython.zip.so: ZIP runtime resource container
+lib/arm64-v8a/libqjs.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/x86_64/libandroidx.graphics.path.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000
+lib/x86_64/libffmpeg.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/x86_64/libffmpeg.zip.so: ZIP runtime resource container
+lib/x86_64/libffprobe.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/x86_64/libmlkit_google_ocr_pipeline.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000
+lib/x86_64/libpython.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000
+lib/x86_64/libpython.zip.so: ZIP runtime resource container
+lib/x86_64/libqjs.so: ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000

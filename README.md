@@ -2,11 +2,26 @@
 
 （信息可能非最新，请以实际文件为准。）
 
-原生 Kotlin + Jetpack Compose Android 工具箱。当前预览版为 **0.4.1-preview**，要求 **Android 13 / API 33 及以上**，支持 **arm64-v8a / x86_64**。源码仓库与发布附件见下方链接。
+原生 Kotlin + Jetpack Compose Android 工具箱。当前预览版为 **0.5.0-preview**，要求 **Android 13 / API 33 及以上**，支持 **arm64-v8a / x86_64**。源码仓库与发布附件见下方链接。
 
-本机计算与记录保留。0.4.1 增加来源管理、图片转换、文本比较及本机故障报告，并补充公共影视/音频/阅读来源；设备播放、转码、下载和文件提供器验收以本版验证记录的实际状态为准。
+本机计算与记录保留。0.5.0 增加三套可切换界面风格、统一工具内页、ZIP/PDF整理/批量图片/批量重命名、专注计时、本地影音处理、图片编辑和中英文 OCR；视频引擎加入阶段自检与脱敏诊断。0.4.1 视频故障根因尚未由历史证据确认；设备播放、转码、下载和文件提供器验收以本版验证记录的实际状态为准。
 
-目录共 72 个入口，包括 48 个计算/文本工具和 24 个原生流程；数量不代表全部原工具箱规格或所有第三方/设备场景均已验证。
+目录共 81 个入口，包括 48 个通用计算/文本工具和 33 个原生流程；数量不代表所有第三方来源、编码器、设备和网络场景均已验证。
+
+## 0.5.0 新增功能
+
+| 功能 | 实现范围 |
+| --- | --- |
+| 三套界面风格 | 液态玻璃（默认）、现代 Material、轻量简洁；分别支持明暗主题、减少动态效果和持久化迁移 |
+| 工具内页改版 | 全部通用表单使用测量顶/底栏、类型键盘、参数分区、可选择结果、结果动画和宽屏最大宽度 |
+| 视频引擎自检 | 保留原始异常类型/原因链并标记初始化、自检、解析、FFmpeg 与下载阶段；本机 Python/yt-dlp 自检不请求作品站点。真实加载根因和站点链路待设备验证 |
+| ZIP 文件工具 | 中文名浏览、搜索、多选重打包、CRC 校验和显式目录解压；拒绝 Zip Slip、符号链接、加密和超限档案 |
+| PDF 页面整理 | PDFBox Android 页面级合并/拆分/重排/旋转；继承资源复制、加密/签名拒绝和 512 MiB 输入/输出限额 |
+| 批量图片处理 | 最多 30 张 JPEG/PNG/WebP，顺序处理、有限次目标体积尝试、单项结果与 ZIP；像素/字节/内存有上限 |
+| 批量重命名 | SAF 目录授权、改名预览、编号/替换规则、冲突检查、逐项结果；不覆盖原文件 |
+| 专注与倒数日 | 番茄钟、倒计时、倒数日、暂停恢复、重启校正和可选非精确通知 |
+| 本地影音处理 | 视频裁剪/压缩/GIF、音频裁剪/转换；本地 FFmpeg 能力检查、进度、取消和输出校验 |
+| 图片编辑与 OCR | 裁剪、旋转、局部打码、手动四角校正、灰度/对比度、JPEG/PNG/PDF；随包中英文 OCR、文本导出 |
 
 ## 0.4.1 新增功能
 
@@ -97,7 +112,7 @@ sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
 
 手机 ARM64 Ubuntu/proot 环境使用 `./scripts/build-local.sh`；构建依赖位于工程外，可用 `XINGCHEN_BUILD_ROOT` 指定。源码包不含本地 SDK、缓存、Git 元数据或签名私钥。
 
-实际测试、签名、联网证据与待真机项目见 [0.4.1 验证记录](docs/VERIFICATION-0.4.1.md)，版本变化见 [0.4.1 更新记录](docs/CHANGELOG-0.4.1.md)。[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)已有 [v0.4.0-preview](https://github.com/MX-5200/xingchen-android-toolbox/releases/tag/v0.4.0-preview)发布页；本轮只提交源码，不自动创建新版发行版。旧版记录保留在 [0.4.0 验证](docs/VERIFICATION-0.4.0.md)、[0.3.0 验证](docs/VERIFICATION.md)、[抽签验证](docs/VERIFICATION-DRAW-LOTS.md)和 [打卡课表记账验证](docs/VERIFICATION-DAILY-TOOLS.md)。
+0.5.0 的完整构建、测试、Lint、APK 签名和设备验证证据将在[本版验证记录](docs/VERIFICATION-0.5.0.md)补齐；视频引擎设备启动和公开站点解析仍未通过验收，不作可用声明。0.4.1 的历史验证见 [0.4.1 验证记录](docs/VERIFICATION-0.4.1.md)，版本变化见 [0.4.1 更新记录](docs/CHANGELOG-0.4.1.md)。[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)已有 [v0.4.0-preview](https://github.com/MX-5200/xingchen-android-toolbox/releases/tag/v0.4.0-preview)发布页；本轮只提交源码，不自动创建新版发行版。旧版记录保留在 [0.4.0 验证](docs/VERIFICATION-0.4.0.md)、[0.3.0 验证](docs/VERIFICATION.md)、[抽签验证](docs/VERIFICATION-DRAW-LOTS.md)和 [打卡课表记账验证](docs/VERIFICATION-DAILY-TOOLS.md)。
 
 ## 来源与许可
 

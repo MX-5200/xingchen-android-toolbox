@@ -9,9 +9,36 @@ import androidx.compose.runtime.remember
 class XingchenPreferences(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("xingchen_preferences", Context.MODE_PRIVATE)
 
+    init {
+        // The previous switch maps to a full style once; an explicit modern choice always wins.
+        if (XingchenUiStyle.fromPreference(prefs.all[KEY_STYLE] as? String) == null) {
+            val migrated = if (prefs.all[KEY_GLASS] == false) XingchenUiStyle.MATERIAL else XingchenUiStyle.LIQUID_GLASS
+            persistStyle(migrated)
+        }
+    }
+
+    var uiStyle: XingchenUiStyle
+        get() = XingchenUiStyle.fromPreference(prefs.all[KEY_STYLE] as? String) ?: XingchenUiStyle.LIQUID_GLASS
+        set(value) = persistStyle(value)
+
+    /** Compatibility facade for older controls; turning glass off retains the last solid style. */
     var glassEnabled: Boolean
-        get() = prefs.getBoolean(KEY_GLASS, true)
-        set(value) = prefs.edit().putBoolean(KEY_GLASS, value).apply()
+        get() = uiStyle.usesGlass
+        set(value) {
+            uiStyle = if (value) XingchenUiStyle.LIQUID_GLASS else {
+                uiStyle.takeUnless { it.usesGlass }
+                    ?: XingchenUiStyle.fromPreference(prefs.all[KEY_SOLID_STYLE] as? String)?.takeUnless { it.usesGlass }
+                    ?: XingchenUiStyle.MATERIAL
+            }
+        }
+
+    private fun persistStyle(value: XingchenUiStyle) {
+        prefs.edit().apply {
+            putString(KEY_STYLE, value.id)
+            putBoolean(KEY_GLASS, value.usesGlass)
+            if (!value.usesGlass) putString(KEY_SOLID_STYLE, value.id)
+        }.apply()
+    }
 
     var glassTransparency: Float
         get() = prefs.getFloat(KEY_TRANSPARENCY, 0.55f).let { if (it.isFinite()) it.coerceIn(0f, 1f) else 0.55f }
@@ -50,6 +77,8 @@ class XingchenPreferences(context: Context) {
     }
 
     private companion object {
+        const val KEY_STYLE = "ui_style"
+        const val KEY_SOLID_STYLE = "last_solid_style"
         const val KEY_GLASS = "glass_enabled"
         const val KEY_HAPTICS = "haptics_enabled"
         const val KEY_TRANSPARENCY = "glass_transparency"

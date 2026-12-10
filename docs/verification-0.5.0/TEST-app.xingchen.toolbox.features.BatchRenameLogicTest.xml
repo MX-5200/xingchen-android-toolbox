@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.BatchRenameLogicTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:48:49.489Z" hostname="localhost" time="0.079">
+  <properties/>
+  <testcase name="sequentialAppendUsesSelectionOrderIncludingUnchangedRows" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.019"/>
+  <testcase name="filenameValidationProtectsPathsControlsTrailingDotsAndMalformedUnicode" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="duplicateGeneratedTargetsBlockWholeBatchRatherThanSilentlySelectingValidSubset" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.003"/>
+  <testcase name="caseOnlyRenameAndNormalizationOnlyRenameAreRejected" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="unchangedRowsAreSkippedAndDoNotBlockOtherValidChanges" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="reportKeepsPartialUnknownAndNotAttemptedOutcomesWithoutInventingRollback" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.013"/>
+  <testcase name="unavailableAndNonWritableFilesAreVisibleAndPreventExecution" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="filenameKeyUsesLocaleIndependentCaseAndCanonicalUnicode" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.009"/>
+  <testcase name="utf8NameLimitCountsBytesRatherThanCharacters" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.003"/>
+  <testcase name="inputsAndDirectoryEnumerationAreExplicitlyBounded" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.018"/>
+  <testcase name="changedMissingOrAmbiguousSourceIsBlocked" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="sequenceMustRemainWithinExplicitBoundsWithoutOverflow" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="replaceIsLiteralCaseSensitiveAndOnlyTouchesStem" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="extensionRulesRetainLastExtensionAndHandleDotfiles" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="noFolderSnapshotNeverMeansEmptyDirectory" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="selectedSourceNamesStillOccupyTheirNamesUntilEachRenameHasBeenVerified" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="previewCancellationNeverReturnsAnIncompletePlan" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="generatedCaseAndNormalizedUnicodeCollisionsAreConservativelyBlocked" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="emptySearchDoesNotInsertReplacementBetweenCharacters" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="numberingReplacementHandlesDotfilesAndLargeNumbersWithoutTruncating" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.001"/>
+  <testcase name="duplicateDocumentSelectionIsRejectedEvenWithDifferentUiKeys" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="existingSiblingNameAndCaseConflictAreBlockedEvenIfSiblingIsNotSelected" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="prefixesReplacementAndSuffixPreserveExtensionExactly" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <testcase name="disabledNumberingIgnoresUnusedSequenceFields" classname="app.xingchen.toolbox.features.BatchRenameLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

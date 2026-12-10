@@ -47,6 +47,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -118,8 +120,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -150,27 +155,30 @@ private val InputSaver: Saver<Map<String, String>, Any> = listSaver(
 
 /** The single public entry point used by MainActivity. */
 @Composable
-fun XingchenApp() {
+fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
     val preferences = rememberXingchenPreferences()
     var themeName by rememberSaveable { mutableStateOf(preferences.themeMode.name) }
-    var glassEnabled by rememberSaveable { mutableStateOf(preferences.glassEnabled) }
+    var uiStyleId by rememberSaveable { mutableStateOf(preferences.uiStyle.id) }
     var glassTransparency by rememberSaveable { mutableFloatStateOf(preferences.glassTransparency) }
     var reduceMotion by rememberSaveable { mutableStateOf(preferences.reduceMotion) }
     var hapticsEnabled by rememberSaveable { mutableStateOf(preferences.hapticsEnabled) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var retainedToolIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    var currentToolId by rememberSaveable { mutableStateOf<String?>(null) }
+    var currentToolId by rememberSaveable { mutableStateOf(initialToolId?.takeIf { ToolCatalog.find(it) != null }) }
     var homeSearch by rememberSaveable { mutableStateOf("") }
     var toolsSearch by rememberSaveable { mutableStateOf("") }
     var categoryName by rememberSaveable { mutableStateOf("全部") }
     var favoriteIds by remember { mutableStateOf(preferences.favoriteIds()) }
     var recentIds by remember { mutableStateOf(preferences.recentIds()) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showStyleDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showLicenseDialog by remember { mutableStateOf(false) }
     val mode = runCatching { XingchenThemeMode.valueOf(themeName) }.getOrDefault(XingchenThemeMode.SYSTEM)
+    val uiStyle = XingchenUiStyle.fromPreference(uiStyleId) ?: XingchenUiStyle.LIQUID_GLASS
+    val glassEnabled = uiStyle.usesGlass
 
-    XingchenTheme(mode) {
+    XingchenTheme(mode, uiStyle) {
         val backdrop = rememberLayerBackdrop()
         val sceneBackdrop = rememberLayerBackdrop()
         val appearance = remember(glassEnabled, glassTransparency, reduceMotion, sceneBackdrop) {
@@ -193,9 +201,9 @@ fun XingchenApp() {
         val mineState = rememberSaveable(saver = androidx.compose.foundation.lazy.LazyListState.Saver) { androidx.compose.foundation.lazy.LazyListState() }
         val toolStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
 
-        fun setGlass(value: Boolean) {
-            glassEnabled = value
-            preferences.glassEnabled = value
+        fun setStyle(value: XingchenUiStyle) {
+            uiStyleId = value.id
+            preferences.uiStyle = value
         }
         fun setReduceMotion(value: Boolean) {
             reduceMotion = value
@@ -219,6 +227,9 @@ fun XingchenApp() {
             recentIds = preferences.recentIds()
         }
 
+        LaunchedEffect(initialToolId, requestRevision) {
+            if (requestRevision > 0 && initialToolId != null && ToolCatalog.find(initialToolId) != null) openTool(initialToolId)
+        }
         val selectedTool = currentToolId?.let(ToolCatalog::find)
         BackHandler(enabled = selectedTool != null) { currentToolId = null }
 
@@ -269,13 +280,13 @@ fun XingchenApp() {
                                 onGoTools = { tab = 1 }
                             )
                             else -> MineScreen(
-                                glassEnabled = glassEnabled,
+                                uiStyle = uiStyle,
                                 transparency = glassTransparency,
                                 reduceMotion = reduceMotion,
                                 hapticsEnabled = hapticsEnabled,
                                 themeMode = mode,
                                 listState = mineState,
-                                onGlassChange = ::setGlass,
+                                onStyleClick = { showStyleDialog = true },
                                 onTransparencyChange = { glassTransparency = it },
                                 onTransparencyFinished = { preferences.glassTransparency = glassTransparency },
                                 onReduceMotionChange = ::setReduceMotion,
@@ -328,9 +339,8 @@ fun XingchenApp() {
             if (selectedTool == null) {
                 MainTopBar(
                     tab = tab,
-                    glassEnabled = glassEnabled,
-                    backdrop = backdrop,
-                    onGlassChange = ::setGlass,
+                    uiStyle = uiStyle,
+                    onStyleClick = { showStyleDialog = true },
                     modifier = Modifier.align(Alignment.TopCenter)
                 )
                 GlassBottomNavigation(
@@ -359,6 +369,16 @@ fun XingchenApp() {
         }
         }
 
+    if (showStyleDialog) {
+        UiStyleDialog(
+            current = uiStyle,
+            onSelect = {
+                setStyle(it)
+                showStyleDialog = false
+            },
+            onDismiss = { showStyleDialog = false }
+        )
+    }
     if (showThemeDialog) {
         ThemeDialog(
             current = mode,
@@ -396,9 +416,8 @@ fun XingchenApp() {
 @Composable
 private fun MainTopBar(
     tab: Int,
-    glassEnabled: Boolean,
-    backdrop: Backdrop,
-    onGlassChange: (Boolean) -> Unit,
+    uiStyle: XingchenUiStyle,
+    onStyleClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = when (tab) { 0 -> "星图"; 1 -> "工具"; 2 -> "收藏"; else -> "我的" }
@@ -411,14 +430,9 @@ private fun MainTopBar(
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 if (tab == 0) Text("让每个小问题，都有清楚答案", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            GlassQuickToggle(
-                checked = glassEnabled,
-                onCheckedChange = onGlassChange,
-                backdrop = backdrop,
-                modifier = Modifier.size(64.dp, 48.dp),
-                transparency = LocalGlassAppearance.current?.transparency ?: 0.55f,
-                reduceMotion = LocalGlassAppearance.current?.reduceMotion ?: false
-            )
+            IconButton(onClick = onStyleClick) {
+                Icon(Icons.Outlined.Palette, "切换界面风格，当前${uiStyle.label}", tint = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
@@ -570,13 +584,13 @@ private fun FavoritesScreen(
 
 @Composable
 private fun MineScreen(
-    glassEnabled: Boolean,
+    uiStyle: XingchenUiStyle,
     transparency: Float,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
     themeMode: XingchenThemeMode,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    onGlassChange: (Boolean) -> Unit,
+    onStyleClick: () -> Unit,
     onTransparencyChange: (Float) -> Unit,
     onTransparencyFinished: () -> Unit,
     onReduceMotionChange: (Boolean) -> Unit,
@@ -586,6 +600,7 @@ private fun MineScreen(
     onLicense: () -> Unit,
     onCrashReports: () -> Unit
 ) {
+    val glassEnabled = uiStyle.usesGlass
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -600,9 +615,9 @@ private fun MineScreen(
         }
         item {
             SettingsCard(Modifier.padding(horizontal = 20.dp)) {
-                SettingsRow(Icons.Outlined.Palette, "主题", themeMode.label, onClick = onThemeClick)
+                SettingsRow(Icons.Outlined.Palette, "界面风格", "${uiStyle.label} · 适用于首页与全部工具", onClick = onStyleClick)
                 HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
-                SettingsSwitchRow(Icons.Outlined.AutoAwesome, "液态玻璃", "底栏、工具卡片和结果使用真实折射", glassEnabled, onGlassChange)
+                SettingsRow(Icons.Outlined.DarkMode, "明暗模式", themeMode.label, onClick = onThemeClick)
             }
         }
         item {
@@ -822,146 +837,185 @@ private fun ToolDetailScreen(
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().then(if (glassEnabled) Modifier.layerBackdrop(backdrop) else Modifier)) {
-        Box(Modifier.fillMaxSize().then(if (glassEnabled) Modifier.layerBackdrop(sceneBackdrop) else Modifier)) {
-            NebulaCanvas(Modifier.fillMaxSize())
-        }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime),
-            contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 80.dp, bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 126.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item {
-                Column(Modifier.padding(horizontal = 20.dp)) {
-                    ToolHero(tool.title, tool.subtitle, toolIcon(tool.id, tool.category), "${tool.category.label} · 本机计算")
-                }
+            Box(Modifier.fillMaxSize().then(if (glassEnabled) Modifier.layerBackdrop(sceneBackdrop) else Modifier)) {
+                NebulaCanvas(Modifier.fillMaxSize())
             }
-            if (tool.actions.size > 1) item {
-                Column(Modifier.padding(horizontal = 20.dp)) {
-                    Text("选择操作", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(7.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        tool.actions.forEach { action ->
-                            AssistChip(enabled = !running, onClick = { selectedActionId = action.id; result = null }, label = { Text(action.label) }, leadingIcon = if (action.id == selectedActionId) ({ Icon(Icons.Outlined.Check, null, Modifier.size(16.dp)) }) else null, colors = AssistChipDefaults.assistChipColors(containerColor = if (action.id == selectedActionId) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant))
+            ToolFormFrame(
+                tool = tool,
+                favorite = favorite,
+                onBack = onBack,
+                onFavorite = onFavorite,
+                action = {
+                    GlassPrimaryButton(
+                        text = if (running) "正在处理…" else tool.actions.firstOrNull { it.id == selectedActionId }?.label ?: "执行",
+                        backdrop = sceneBackdrop,
+                        glassEnabled = glassEnabled,
+                        transparency = LocalGlassAppearance.current?.transparency ?: 0.55f,
+                        reduceMotion = reduceMotion,
+                        enabled = !running,
+                        onClick = execute@ {
+                            if (running) return@execute
+                            keyboard?.hide()
+                            focusManager.clearFocus()
+                            onHaptic()
+                            running = true
+                            val inputs = inputState.toMap()
+                            val actionId = selectedActionId
+                            scope.launch {
+                                try {
+                                    result = withContext(Dispatchers.Default) { ToolEngine.run(tool.id, actionId, inputs) }
+                                    inputError = null
+                                    // Wait for the measured result item before revealing it.
+                                    androidx.compose.runtime.withFrameNanos { }
+                                    androidx.compose.runtime.withFrameNanos { }
+                                    val resultIndex = listState.layoutInfo.totalItemsCount - 1
+                                    if (resultIndex >= 0) {
+                                        if (reduceMotion) listState.scrollToItem(resultIndex)
+                                        else listState.animateScrollToItem(resultIndex)
+                                    }
+                                } catch (error: kotlinx.coroutines.CancellationException) {
+                                    throw error
+                                } catch (error: Exception) {
+                                    result = null
+                                    inputError = error.message?.takeIf { it.isNotBlank() } ?: "执行失败，请检查输入"
+                                    onError(inputError!!)
+                                } finally { running = false }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item(key = "summary") { ToolFormIntro(tool) }
+                    item(key = "parameters") {
+                        ToolFormParameters(tool.fields.size) {
+                            if (tool.actions.size > 1) {
+                                ToolFormActions(tool.actions, selectedActionId, enabled = !running) { actionId ->
+                                    selectedActionId = actionId
+                                    result = null
+                                }
+                            }
+                            tool.fields.forEach { field ->
+                                androidx.compose.runtime.key(field.id) {
+                                    FieldEditor(field, inputState[field.id].orEmpty(), enabled = !running) { value ->
+                                        val updated = inputState + (field.id to value)
+                                        if (updated.values.sumOf { it.length } <= MAX_FORM_INPUT_CHARACTERS) {
+                                            inputState = updated
+                                            inputError = null
+                                            result = null
+                                        } else inputError = "本工具输入总量最多 6000 个字符，请缩短内容"
+                                    }
+                                }
+                            }
+                            inputError?.let { ToolNotice(it, error = true) }
+                            if (running) ToolFormProgress()
+                        }
+                    }
+                    item(key = "result") {
+                        ToolFormResultTransition(result, reduceMotion) { output ->
+                            ResultCard(output, onCopy, tool.id)
                         }
                     }
                 }
             }
-            items(tool.fields, key = { it.id }) { field ->
-                FieldEditor(field, inputState[field.id].orEmpty(), enabled = !running) { value ->
-                    val updated = inputState + (field.id to value)
-                    if (updated.values.sumOf { it.length } <= MAX_FORM_INPUT_CHARACTERS) {
-                        inputState = updated
-                        inputError = null
-                        result = null
-                    } else inputError = "本工具输入总量最多 6000 个字符，请缩短内容"
-                }
-            }
-            inputError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 20.dp)) } }
-            if (running) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
-            result?.let { output -> item { ResultCard(output, onCopy) } }
         }
-        }
-
-        GlassCard(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 14.dp, vertical = 6.dp),
-            shape = RoundedCornerShape(24.dp)
-        ) {
-            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "返回") }
-                Text(tool.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = onFavorite) { Icon(if (favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, if (favorite) "取消收藏" else "收藏工具", tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        }
-
-        GlassPrimaryButton(
-            text = tool.actions.firstOrNull { it.id == selectedActionId }?.label ?: "执行",
-            backdrop = backdrop,
-            glassEnabled = glassEnabled,
-            transparency = LocalGlassAppearance.current?.transparency ?: 0.55f,
-            reduceMotion = LocalGlassAppearance.current?.reduceMotion ?: false,
-            enabled = !running,
-            onClick = execute@ {
-                if (running) return@execute
-                keyboard?.hide()
-                focusManager.clearFocus()
-                onHaptic()
-                running = true
-                val inputs = inputState.toMap()
-                val actionId = selectedActionId
-                scope.launch {
-                    try {
-                        result = withContext(Dispatchers.Default) { ToolEngine.run(tool.id, actionId, inputs) }
-                        inputError = null
-                        // Wait for the lazy list to measure the inserted result before revealing it.
-                        androidx.compose.runtime.withFrameNanos { }
-                        androidx.compose.runtime.withFrameNanos { }
-                        val resultIndex = listState.layoutInfo.totalItemsCount - 1
-                        if (resultIndex >= 0) {
-                            if (reduceMotion) listState.scrollToItem(resultIndex)
-                            else listState.animateScrollToItem(resultIndex)
-                        }
-                    } catch (error: kotlinx.coroutines.CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        result = null
-                        inputError = error.message?.takeIf { it.isNotBlank() } ?: "执行失败，请检查输入"
-                        onError(inputError!!)
-                    } finally { running = false }
-                }
-            },
-            modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.ime).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth()
-        )
     }
 }
 
 @Composable
 private fun FieldEditor(field: ToolField, value: String, enabled: Boolean = true, onValueChange: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (field.choices.isNotEmpty()) ChoiceField(field, value, enabled, onValueChange)
-        else OutlinedTextField(
+    if (field.choices.isNotEmpty()) {
+        ChoiceField(field, value, enabled, onValueChange)
+        return
+    }
+    val keyboardType = when (field.keyboard) {
+        FieldKeyboard.TEXT -> KeyboardType.Text
+        FieldKeyboard.NUMBER -> KeyboardType.Number
+        FieldKeyboard.DECIMAL -> KeyboardType.Decimal
+    }
+    // Formulae need operators; any numeric field can opt into a full keyboard for signed/exponent input.
+    var fullKeyboard by rememberSaveable(field.id) { mutableStateOf(field.id == "expression") }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(field.label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
+            if (field.keyboard != FieldKeyboard.TEXT) TextButton(
+                enabled = enabled,
+                onClick = { fullKeyboard = !fullKeyboard },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) { Text(if (fullKeyboard) "切换数字键盘" else "切换完整键盘", style = MaterialTheme.typography.labelSmall) }
+        }
+        OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(field.label) },
-            placeholder = { if (field.hint.isNotBlank()) Text(field.hint) },
-            minLines = if (field.multiline) 4 else 1,
-            maxLines = if (field.multiline) 10 else 1,
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = field.label },
+            placeholder = { Text(if (field.multiline) "输入或粘贴${field.label}" else "输入${field.label}") },
+            minLines = if (field.multiline) 3 else 1,
+            maxLines = if (field.multiline) 8 else 1,
             singleLine = !field.multiline,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrectEnabled = false),
-            shape = RoundedCornerShape(17.dp)
+            textStyle = MaterialTheme.typography.bodyLarge,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (fullKeyboard) KeyboardType.Text else keyboardType,
+                autoCorrectEnabled = false,
+                imeAction = if (field.multiline) androidx.compose.ui.text.input.ImeAction.Default else androidx.compose.ui.text.input.ImeAction.Done
+            ),
+            shape = RoundedCornerShape(16.dp)
         )
-        if (field.hint.isNotBlank() && field.choices.isNotEmpty()) Text(field.hint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (field.hint.isNotBlank() || field.multiline) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                Text(field.hint, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (field.multiline) Text("${value.length} 字符", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
 @Composable
 private fun ChoiceField(field: ToolField, value: String, enabled: Boolean, onValueChange: (String) -> Unit) {
     var expanded by remember(field.id) { mutableStateOf(false) }
-    Box {
-        OutlinedTextField(value = value, onValueChange = {}, enabled = enabled, modifier = Modifier.fillMaxWidth(), readOnly = true, label = { Text(field.label) }, trailingIcon = { Text("⌄", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp)) }, shape = RoundedCornerShape(17.dp))
-        Box(Modifier.matchParentSize().clickable(enabled = enabled) { expanded = true })
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            field.choices.forEach { choice -> DropdownMenuItem(enabled = enabled, text = { Text(choice) }, onClick = { onValueChange(choice); expanded = false }) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(field.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
+        if (field.choices.size <= 3) {
+            ToolFormChoices(field.choices, value, enabled, onValueChange)
+        } else Box(Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                enabled = enabled,
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "${field.label}：$value" },
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+            ) {
+                Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("⌄", Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleMedium)
+            }
+            DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
+                field.choices.forEach { choice ->
+                    DropdownMenuItem(
+                        enabled = enabled,
+                        text = { Text(choice, fontWeight = if (choice == value) FontWeight.SemiBold else FontWeight.Normal) },
+                        leadingIcon = if (choice == value) ({ Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)) }) else null,
+                        onClick = { onValueChange(choice); expanded = false }
+                    )
+                }
+            }
         }
+        if (field.hint.isNotBlank()) Text(field.hint, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun ResultCard(result: ToolResult, onCopy: (String) -> Unit) {
-    GlassCard(Modifier.fillMaxWidth().padding(horizontal = 20.dp), shape = RoundedCornerShape(22.dp), tint = MaterialTheme.colorScheme.primaryContainer) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(result.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer); Text(result.value.take(6000), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }; IconButton(onClick = { onCopy(result.value) }) { Icon(Icons.Outlined.ContentCopy, "复制结果") } }
-            if (result.value.length > 6000) Text("仅预览前 6000 个字符，复制可获得完整结果", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            result.details.forEach { (label, value) ->
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(value.take(6000), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                }
-            }
-        }
-    }
+private fun ResultCard(result: ToolResult, onCopy: (String) -> Unit, toolId: String) {
+    ToolFormResultPanel(result, toolId, onCopy)
 }
 
 private fun copyToClipboard(context: Context, text: String): Boolean = runCatching {
@@ -976,9 +1030,15 @@ internal fun NebulaCanvas(modifier: Modifier = Modifier) {
     val tertiary = MaterialTheme.colorScheme.tertiary
     val secondary = MaterialTheme.colorScheme.secondary
     val background = MaterialTheme.colorScheme.background
+    val style = LocalXingchenUiStyle.current
     Canvas(modifier) {
         // The sampled source is opaque; transparent window pixels cannot turn black in a lens.
         drawRect(background)
+        if (style == XingchenUiStyle.MINIMAL) return@Canvas
+        if (style == XingchenUiStyle.MATERIAL) {
+            drawRect(Brush.verticalGradient(listOf(primary.copy(alpha = .055f), Color.Transparent), endY = size.height * .5f))
+            return@Canvas
+        }
         drawCircle(Brush.radialGradient(listOf(secondary.copy(alpha = .14f), Color.Transparent)), radius = size.minDimension * .56f, center = androidx.compose.ui.geometry.Offset(size.width * .72f, size.height * .77f))
         drawCircle(Brush.radialGradient(listOf(primary.copy(alpha = .18f), Color.Transparent)), radius = size.minDimension * .46f, center = androidx.compose.ui.geometry.Offset(size.width * .86f, size.height * .12f))
         drawCircle(Brush.radialGradient(listOf(tertiary.copy(alpha = .13f), Color.Transparent)), radius = size.minDimension * .32f, center = androidx.compose.ui.geometry.Offset(size.width * .04f, size.height * .52f))
@@ -988,8 +1048,68 @@ internal fun NebulaCanvas(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun UiStyleDialog(current: XingchenUiStyle, onSelect: (XingchenUiStyle) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("界面风格") },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("切换首页、工具内页与卡片外观，明暗模式单独设置。", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                XingchenUiStyle.entries.forEach { style ->
+                    val selected = style == current
+                    Surface(
+                        shape = RoundedCornerShape(if (style == XingchenUiStyle.MINIMAL) 12.dp else 20.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(style) })
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(if (style.usesGlass) "${style.label} · 默认" else style.label,
+                                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text(style.description, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                Text("玻璃透明度会保留，切回液态玻璃即可继续使用。", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("完成") } }
+    )
+}
+
+@Composable
 private fun ThemeDialog(current: XingchenThemeMode, onSelect: (XingchenThemeMode) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("主题") }, text = { Column { XingchenThemeMode.entries.forEach { mode -> Row(Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { RadioButton(selected = mode == current, onClick = { onSelect(mode) }); Text(mode.label) } } } }, confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("明暗模式") },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                XingchenThemeMode.entries.forEach { mode ->
+                    Row(
+                        Modifier.fillMaxWidth().selectable(selected = mode == current, role = Role.RadioButton,
+                            onClick = { onSelect(mode) }).padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = mode == current, onClick = null)
+                        Text(mode.label, Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } }
+    )
 }
 
 @Composable

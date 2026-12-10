@@ -131,10 +131,13 @@ class VideoDownloadService : Service() {
                     if (spec.audioOnly) request.addOption("-f", "ba/b").addOption("-x").addOption("--audio-format", "mp3")
                     else request.addOption("-f", spec.selector).addOption("--merge-output-format", "mkv")
                     if (spec.subtitles) request.addOption("--write-subs").addOption("--sub-langs", "zh.*,en.*").addOption("--sub-format", "vtt/best")
-                    runInterruptible(Dispatchers.IO) {
-                        // yt-dlp needs the extracted FFmpeg libraries for merging and audio conversion.
-                        FFmpeg.init(applicationContext)
-                        YoutubeDL.execute(request, id) { progress, eta, _ -> update(spec.title, progress, if (eta > 0) "下载中 · 剩余约 ${eta} 秒" else "下载 / 合并中") }
+                    VideoParseEngine.engineStage(applicationContext, "FFmpeg.init") {
+                        runInterruptible(Dispatchers.IO) { FFmpeg.init(applicationContext) }
+                    }
+                    VideoParseEngine.engineStage(applicationContext, "YoutubeDL.execute · 下载") {
+                        runInterruptible(Dispatchers.IO) {
+                            YoutubeDL.execute(request, id) { progress, eta, _ -> update(spec.title, progress, if (eta > 0) "下载中 · 剩余约 ${eta} 秒" else "下载 / 合并中") }
+                        }
                     }
                 }
                 ensureActive()
