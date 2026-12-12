@@ -20,4 +20,4 @@
 - 398 项单测、Preview 构建、完整 Lint 和 APK 验签通过。设备验收状态详见 [0.4.1 验证记录](VERIFICATION-0.4.1.md)。
 - 不创建 GitHub Release；源码提交和分支推送与正式发布分开。
 
-第三方内容的可用性由来源决定。详细协议、公开来源样本和失败候选见[来源说明](SOURCES-0.4.1.md)及[网络验证记录](SOURCES-NETWORK-0.4.1.md)，本机工具限制见[实用工具说明](UTILITIES-0.4.1.md)。
+第三方网络服务的可用性、地区限制和内容权利由服务提供方负责。若发现侵权或不当内容，请通过 [GitHub Issues](https://github.com/MX-5200/xingchen-android-toolbox/issues) 联系。

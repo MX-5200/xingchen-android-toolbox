@@ -33,6 +33,6 @@
 
 ## 来源和许可
 
-新功能均为独立实现。公开来源与协议见 [视频解析](VIDEO-PARSE.md)、[小说影视音乐](CONTENT-SOURCES.md)、[邮箱](MAIL-SOURCES.md)、[本机工具](UTILITY-TOOLS.md)。
+新功能均为独立实现；第三方网络服务的可用性、条款和内容权利由相应服务提供方负责。
 
 本版包含 GPL-3.0 的 youtubedl-android、Python/FFmpeg 原生运行时，APK 体积相应增加。自主源码保留 Apache-2.0 授权，合并 APK 适用 GPL-3.0；完整声明和重建来源见 [第三方声明](../THIRD_PARTY_NOTICES.md)。

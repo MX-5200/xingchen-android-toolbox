@@ -88,7 +88,7 @@ APK SHA-256：
 - 临时邮箱：Temp-mail.io 的域名、随机/定制生成和空收件箱返回成功；云梦首页、两个单邮箱读取模式、动态批量 session 添加与空收件箱均成功。记录已脱敏，不保存测试邮箱、token、Cookie 或 session。
 - 视频下载样例：Google 公开 MP4 返回 403，另一公开 MP4 请求失败；没有把这些失败样例记成下载通过。
 
-详见 [内容来源](CONTENT-SOURCES.md)、[脱敏媒体传输 JSON](CONTENT-NETWORK-2026-12-06.json)、[邮箱协议与实测](MAIL-SOURCES.md)。API/分片可取得只证明对应网络层，不证明 Android 实际播放与保存。
+网络接口和媒体传输的当次结果不能替代 Android 实际播放、保存和设备端到端验收。
 
 ## 尚未完成的设备验收
 

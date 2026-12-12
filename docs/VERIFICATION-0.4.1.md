@@ -41,14 +41,6 @@ APK SHA-256：
 
 [完整构建日志](verification-0.4.1/build-final.txt) · [构建输入](verification-0.4.1/source-sha256.json) · [测试汇总](verification-0.4.1/test-summary.json) · [Lint XML](verification-0.4.1/lint-results-preview.xml) · [APK 元数据](verification-0.4.1/apk-badging.txt) · [签名](verification-0.4.1/apk-signature.txt) · [ELF 检查](verification-0.4.1/zipalign.txt) · [清理记录](verification-0.4.1/cleanup.txt)
 
-## 来源联网验证
-
-- 中文维基文库搜索返回《紅樓夢》。2026-12-07 复测页面 7683 的解析接口成功，返回 28,132 字符的 HTML。另取《紅樓夢/第001回》（页面 9911），返回 17,921 字符，包含「甄士隱」和「賈雨村」等章节正文。
-- 非凡 MacCMS 中文搜索返回 19 项，样本经主、子 HLS 清单读到 HTTP 206 MPEG-TS 分片。
-- SoundHelix 样本和 NASA 官方 RSS 节目的 MP3 均取得 HTTP 206 音频头。
-
-请求细节和失败候选见 [来源联网记录](SOURCES-NETWORK-0.4.1.md)。
-
 ## 设备验证与已知限制
 
 手机操控工具报告上一任务中断，读取屏幕未执行。DSH 本机诊断显示无障碍服务当时未连接。此版本的覆盖安装、旧数据保留、视频原生引擎启动、播放和下载、SAF 导出、故障报告弹窗及 Compose 视觉仍待真机验证。当前证据覆盖 JVM、APK 静态检查和公开网络请求。
