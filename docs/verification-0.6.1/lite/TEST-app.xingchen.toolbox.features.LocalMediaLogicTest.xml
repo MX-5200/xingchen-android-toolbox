@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.LocalMediaLogicTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:32.781Z" hostname="localhost" time="0.043">
+  <properties/>
+  <testcase name="mp3AndM4aHaveDistinctExplicitEncoderAndMuxerContracts" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.013"/>
+  <testcase name="planRequiresAnActualRequestedTrack" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.002"/>
+  <testcase name="cancellationAtEofCannotReturnSuccess" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="unsupportedQualityBitrateAndEdgesFailBeforeNativeWork" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="gifUsesPerFramePaletteRatherThanBufferingAnEntireClip" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="longInputsMayBeTrimmedButAnIndividualExportIsLimited" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="zeroByteBulkReadsMakeProgressUsingSingleByteFallback" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="timesRejectSignsUnicodeDecimalCommaScientificNotationAndOverflows" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="gifLimitsBoundDimensionsDurationFrameRateAndMemory" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="videoDimensionsNeverUpscaleAndRemainEven" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="encoderTableParsingRequiresActualSixFlagEntries" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="emptyInputAndFailedReadsNeverReturnACompletedCopy" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="cancellationAfterReadPreventsThatChunkFromBeingWritten" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="timesUseMillisecondsAndSupportThreeInputForms" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="processArgumentsAreListValuesAndNeverShellCommands" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="timeFormattingIsStableAcrossDeviceLocale" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <testcase name="copyStreamsWithoutOwningThemAndReportsExactBytes" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="rotationSwapsDisplayDimensionsBeforeScaling" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="fullDecodeValidationIsStrictAndLocalOnly" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="sourceRejectsUnknownDurationEmptyFilesAndOversizePixels" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.002"/>
+  <testcase name="progressUsesMicrosecondKeyAndIgnoresAmbiguousOrInvalidValues" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="sourceAcceptsExactByteLimitAndIndependentAudioTracks" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="copyAcceptsExactByteLimitWithABoundedBuffer" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.004"/>
+  <testcase name="outputSizeCutoffsAndMissingDurationNeverPassAsCompleted" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.002"/>
+  <testcase name="videoKeepsAudioWhenPresentAndNeverRequiresItWhenAbsent" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.0"/>
+  <testcase name="copyRejectsOversizeBeforeWritingBeyondLimit" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.002"/>
+  <testcase name="clipRangeMustBeInsideSourceAndAtLeastOneTenthSecond" classname="app.xingchen.toolbox.features.LocalMediaLogicTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

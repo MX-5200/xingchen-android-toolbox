@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.ContentSourcesTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:41:22.654Z" hostname="localhost" time="0.374">
+  <properties/>
+  <testcase name="templateValuesAreEncodedAsData" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.004"/>
+  <testcase name="concurrentRequestsAreBoundedAtFour" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.083"/>
+  <testcase name="nullJsonIdsFallBackToEachTextUrlAndNullMetadataDoesNotBecomeText" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.006"/>
+  <testcase name="supportedImportShapesAndDefaults" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="customSourceRoundTripPreservesStableIdAndEnabledFlag" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.0"/>
+  <testcase name="exportedConfigurationPreservesIdsDescriptionsAccessParametersAndDisabledState" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="ancestorDeadlineCancelsAggregateInsteadOfReturningSourceTimeoutStatus" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.04"/>
+  <testcase name="maccmsReplacesOnlyApplicationParametersAndPreservesPrivateQueryData" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.0"/>
+  <testcase name="onlyDirectFeedNextLinksControlServerPaginationAndLargePagesAreNotTruncated" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.107"/>
+  <testcase name="accumulatedEscapedUtf8ConfigurationIsBoundedBeforePersistence" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.039"/>
+  <testcase name="successfulSiblingsSurviveUpstreamFailureAndSourceIdsRemainDistinct" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.007"/>
+  <testcase name="opdsOnlyAcceptsPlainTextAcquisitionAndResolvesRelativeLinks" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="opdsNavigationAndHtmlAreNotMistakenForBooks" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.002"/>
+  <testcase name="malformedFeedIsAnUpstreamErrorEvenWhenSearchKeywordIsPresent" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="cancellationIsPropagatedInsteadOfReportedAsSourceError" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.004"/>
+  <testcase name="atomAudioAndBoundedFeedPaginationWork" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.014"/>
+  <testcase name="jsonBooksRequireExplicitTextUrlAndKeepIdsStable" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.0"/>
+  <testcase name="jsonServerPageRetainsAllBoundedEntriesAndSearchMissIsNotProtocolFailure" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.046"/>
+  <testcase name="rssAudioUsesStableGuidAndRejectsWebAndVideoEnclosures" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.002"/>
+  <testcase name="importLimitsAndVersionsAreExplicit" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.002"/>
+  <testcase name="duplicateIdsAndEndpointsFailBeforeAnyStoreWrite" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="wikiSearchAndPageBodyAreParsedWithoutNavigation" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.003"/>
+  <testcase name="emptyExportMalformedUuidAndInvalidVersionAreExplicit" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.003"/>
+  <testcase name="opdsSkipsInvalidAcquisitionBeforeValidLinkAndHonoursXmlBase" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="nullOptionalImportFieldsUseDefaultsInsteadOfLiteralNull" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.0"/>
+  <testcase name="audioSkipsInvalidFirstEnclosureAndUsesAtomXmlBase" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="executableProtocolsUnsupportedRulesAndCredentialsAreRejected" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <testcase name="xmlEntityDeclarationsAreRejectedWithoutExternalRequests" classname="app.xingchen.toolbox.features.ContentSourcesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

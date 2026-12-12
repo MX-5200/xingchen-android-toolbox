@@ -1,0 +1,269 @@
+{
+  "command": "./scripts/build-local.sh :app:testDebugUnitTest :app:assemblePreview :app:lintPreview",
+  "variant": "standard",
+  "abis": [
+    "arm64-v8a"
+  ],
+  "result": "BUILD SUCCESSFUL in 5m 4s; 81 actionable tasks: 20 executed, 61 up-to-date",
+  "totals": {
+    "tests": 557,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "suite": "app.xingchen.toolbox.features.ArchiveLogicTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.292
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.BatchImageLogicTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.006
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.BatchRenameLogicTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.073
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.ContentCodecTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.249
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.ContentSourcesTest",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.374
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.CrashReportCodecTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.125
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.DrawLotsCodecTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.008
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.FocusTimerLogicTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.044
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.GuwenContentCodecTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.HabitCodecTest",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.316
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.ImageEditLogicTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.LedgerCodecTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.287
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.LocalMediaLogicTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.022
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.MarkdownCodecTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.036
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.MeasurementLogicTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.NotebookCodecTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.25
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.OcrLogicTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.PdfOrganizeLogicTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.006
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.PublicContentCodecTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.StoragePolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.TempMailCodecTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.046
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.TimetableCodecTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.047
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.UtilityEngineTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.273
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.UtilityLogicTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.046
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.VideoBackendsTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.048
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.VideoDownloadRulesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "app.xingchen.toolbox.features.VideoParseCodecTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.ExtendedToolEngineTest",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.099
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.MediaLayoutTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.097
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.ToolEngineTest",
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.036
+    },
+    {
+      "suite": "app.xingchen.toolbox.tools.UtilityCatalogTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.0
+    }
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 56,
+    "hints": 3
+  }
+}

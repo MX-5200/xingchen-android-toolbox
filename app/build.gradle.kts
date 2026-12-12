@@ -5,6 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val liteBuild = providers.gradleProperty("xingchen.lite").orNull == "true"
+
 android {
     namespace = "app.xingchen.toolbox"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -14,9 +16,12 @@ android {
         applicationId = "app.xingchen.toolbox"
         minSdk = 33
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.5.0-preview"
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        versionCode = 8
+        versionName = if (liteBuild) "0.6.1-preview-lite" else "0.6.1-preview"
+        buildConfigField("boolean", "BUNDLED_MEDIA_ENGINE", (!liteBuild).toString())
+        // A phone installs only its own ABI; opt in to x86_64 for emulator builds.
+        ndk { abiFilters += providers.gradleProperty("xingchen.abis").orNull?.split(',')?.map(String::trim)
+            ?.filter(String::isNotEmpty) ?: listOf("arm64-v8a") }
         androidResources.localeFilters += arrayOf("zh", "en")
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -38,6 +43,11 @@ android {
     }
     packaging {
         jniLibs.useLegacyPackaging = true
+        if (liteBuild) {
+            // Keep on-device OCR. Direct/API parsing and HTTP downloads need no native runtime.
+            jniLibs.excludes += setOf("**/libpython.so", "**/libpython.zip.so", "**/libqjs.so",
+                "**/libffmpeg.so", "**/libffprobe.so", "**/libffmpeg.zip.so")
+        }
         resources.excludes += arrayOf("META-INF/AL2.0", "META-INF/LGPL2.1")
     }
     testOptions { unitTests.isReturnDefaultValues = true }
@@ -64,6 +74,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
     implementation("org.jsoup:jsoup:1.24.1")
+    implementation("org.commonmark:commonmark:0.24.0")
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
     implementation("com.google.zxing:core:3.5.4")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Bundled OCR models work without an initial Google Play Services model download.

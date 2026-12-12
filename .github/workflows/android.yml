@@ -32,3 +32,10 @@ jobs:
         with:
           name: unit-test-report
           path: app/build/reports/tests/testDebugUnitTest/
+      - name: Test and build lite preview
+        run: ./gradlew --no-daemon -Pxingchen.lite=true testDebugUnitTest assemblePreview lintPreview
+      - name: Upload lite preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: xingchen-preview-lite-apk
+          path: app/build/outputs/apk/preview/app-preview.apk

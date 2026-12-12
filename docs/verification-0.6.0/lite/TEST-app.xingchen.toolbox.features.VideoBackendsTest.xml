@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.VideoBackendsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:50:13.284Z" hostname="localhost" time="0.05">
+  <properties/>
+  <testcase name="aggregateKeepsFailuresAndDeduplicatesMedia" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.004"/>
+  <testcase name="localPlatformsUseEmbeddedPublicJsonFixturesOnly" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.004"/>
+  <testcase name="kit9DocumentedVideoLinkContractMatchesObservedSuccess" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.001"/>
+  <testcase name="kit9ObservedBusinessErrorsAreNotSuccess" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.0"/>
+  <testcase name="successfulApiRequiresMediaAndNeverUsesCoverAsVideo" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.001"/>
+  <testcase name="directDownloadRuleRejectsPlaylistsErrorsAndRequiresEngineForTracks" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.0"/>
+  <testcase name="cancellationAndParentTimeoutNeverBecomeBackendFailure" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.013"/>
+  <testcase name="customPathsAndEncodedLinkAreExplicit" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.0"/>
+  <testcase name="autoStopsBeforePythonWhenApiSucceeds" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.002"/>
+  <testcase name="childBackendTimeoutFallsBackButDoesNotDiscardAggregateSuccess" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.024"/>
+  <testcase name="networkUrlsRejectPrivateLiteralAndCredentials" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.001"/>
+  <testcase name="malformedDeepApiJsonIsRejectedBeforeParserRecursion" classname="app.xingchen.toolbox.features.VideoBackendsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

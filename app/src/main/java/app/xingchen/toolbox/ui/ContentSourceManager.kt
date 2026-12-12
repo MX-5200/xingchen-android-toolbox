@@ -46,11 +46,17 @@ internal fun ContentSourceSelector(kind: ContentKind, selected: String, onSelect
 }
 
 @Composable
-internal fun ContentSearchStatuses(statuses: List<ContentSourceStatus>) {
+internal fun ContentSearchStatuses(statuses: List<ContentSourceStatus>, enabled: Boolean = true, onRetrySource: ((String) -> Unit)? = null) {
     if (statuses.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        statuses.forEach { status -> Text("${status.name} · ${if (status.error.isBlank()) "${status.count} 条" else status.error}",
-            style = MaterialTheme.typography.bodySmall, color = if (status.error.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error) }
+        Text("来源结果 · ${statuses.count { it.error.isBlank() }} / ${statuses.size} 响应成功", style = MaterialTheme.typography.labelMedium)
+        statuses.forEach { status ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("${status.name} · ${if (status.error.isBlank()) "${status.count} 条" else status.error}", Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodySmall, color = if (status.error.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                if (status.error.isNotBlank() && onRetrySource != null) TextButton(enabled = enabled, onClick = { onRetrySource(status.source) }) { Text("单源重试") }
+            }
+        }
     }
 }
 
@@ -71,6 +77,9 @@ private fun ContentSourceManager(kind: ContentKind, onDismiss: () -> Unit, onCha
     var editing by remember { mutableStateOf<ContentSource?>(null) }
     var importRaw by remember { mutableStateOf("") }
     var importMode by remember { mutableStateOf(false) }
+    var ruleImportRaw by remember { mutableStateOf("") }
+    var rulePreview by remember { mutableStateOf(emptyList<BookSourceImport>()) }
+    var ruleImportMode by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<ContentSource?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -111,12 +120,32 @@ private fun ContentSourceManager(kind: ContentKind, onDismiss: () -> Unit, onCha
             } finally { changed() }
         }
     }
+    val rulePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) request.run(scope) {
+            val raw = withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        require(output.size() + count <= BookSourceRules.MAX_IMPORT_BYTES) { "书源配置最大支持 256 KiB" }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toString("UTF-8")
+                } ?: error("无法读取Reading JSON文件")
+            }
+            ruleImportRaw = raw
+            rulePreview = withContext(Dispatchers.Default) { BookSourceRules.parseImport(raw) }
+            message = "静态检查完成：${rulePreview.count { it.rules != null }} 项兼容，${rulePreview.count { it.rules == null }} 项不可兼容；未联网验证"
+        }
+    }
     DisposableEffect(Unit) { onDispose { request.cancel(false) } }
     AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text("${kind.label}管理") },
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 500.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
-                    Text("每类最多启用 12 个、全局最多 50 个自定义来源；并发 4 路。配置仅保存在本机，不执行脚本，不处理登录、Cookie 或付费解锁。", style = MaterialTheme.typography.bodySmall)
+                    Text("已启用 ${sources.count { it.enabled }} / ${sources.size} 个${kind.label} · 每类最多启用 12 个、全局最多 50 个自定义来源；并发 4 路。配置仅保存在本机，不执行脚本，不处理登录、Cookie 或付费解锁。", style = MaterialTheme.typography.bodySmall)
                     loaded.exceptionOrNull()?.let { Text("来源配置读取失败：${it.message.orEmpty()}。未清空原配置。", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
                 items(sources, key = { it.id }) { source ->
@@ -126,13 +155,18 @@ private fun ContentSourceManager(kind: ContentKind, onDismiss: () -> Unit, onCha
                             Text(source.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                             Switch(source.enabled, onCheckedChange = { enabled -> request.run(scope) {
                                 mutate({ store.setEnabled(source.id, enabled) })
-                            } }, enabled = !busy)
+                            } }, enabled = !busy && source.canEnable)
                         }
                         Text("${if (source.builtIn) "内置" else "自定义"} · ${source.protocol.label}\n${source.url}", style = MaterialTheme.typography.bodySmall, maxLines = 4)
+                        if (source.protocol == ContentProtocol.BOOK_SOURCE_RULES) {
+                             Text(if (source.canEnable) "静态规则检查：兼容 · 网络可用性尚未验证" else "静态规则检查：${source.support.label} · ${source.supportReason}",
+                                 style = MaterialTheme.typography.bodySmall, color = if (source.canEnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                         }
+                         if (source.description.isNotBlank()) Text(source.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             TextButton(enabled = !busy, onClick = { request.run(scope) { message = "${source.name}：${ContentProviders.validate(source)}" } }) { Text("联网校验") }
                             if (!source.builtIn) {
-                                TextButton(enabled = !busy, onClick = { editing = source; name = source.name; url = source.url; description = source.description; protocol = source.protocol; importMode = false; message = "编辑 ${source.name}（保留来源 ID）" }) { Text("编辑") }
+                                if (source.protocol != ContentProtocol.BOOK_SOURCE_RULES) TextButton(enabled = !busy, onClick = { editing = source; name = source.name; url = source.url; description = source.description; protocol = source.protocol; importMode = false; ruleImportMode = false; message = "编辑 ${source.name}（保留来源 ID）" }) { Text("编辑") }
                                 TextButton(enabled = !busy, onClick = { deleting = source }) { Text("移除") }
                             }
                         }
@@ -141,10 +175,34 @@ private fun ContentSourceManager(kind: ContentKind, onDismiss: () -> Unit, onCha
                 item {
                     HorizontalDivider()
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(!importMode, onClick = { importMode = false }, enabled = !busy, label = { Text(if (editing == null) "手动添加" else "编辑来源") })
-                        FilterChip(importMode, onClick = { importMode = true }, enabled = !busy, label = { Text("JSON 导入/导出") })
+                        FilterChip(!importMode && !ruleImportMode, onClick = { importMode = false; ruleImportMode = false }, enabled = !busy, label = { Text(if (editing == null) "手动添加" else "编辑来源") })
+                        FilterChip(importMode, onClick = { importMode = true; ruleImportMode = false }, enabled = !busy, label = { Text("JSON 导入/导出") })
+                         FilterChip(ruleImportMode, onClick = { ruleImportMode = true; importMode = false }, enabled = !busy, label = { Text("安全Reading规则") })
                     }
-                    if (importMode) {
+                    if (ruleImportMode) {
+                         Text("导入后先进行离线规则检查；拒绝脚本、登录、请求头、Cookie、签名私参、POST 与任意正则替换。不兼容项只显示在预览中，不保存、不启用。联网校验由来源列表单独执行。", style = MaterialTheme.typography.bodySmall)
+                         Text("Voyage 聚合审计：${VoyageBookSourceCatalog.summary}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                         OutlinedTextField(ruleImportRaw, { ruleImportRaw = it.take(BookSourceRules.MAX_IMPORT_BYTES) }, Modifier.fillMaxWidth(), enabled = !busy, label = { Text("Reading JSON 规则配置") }, minLines = 4, maxLines = 8)
+                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                             TextButton(enabled = !busy, onClick = { rulePicker.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }) { Text("选择规则文件") }
+                              Button(enabled = !busy && ruleImportRaw.isNotBlank(), onClick = {
+                                 val raw = ruleImportRaw
+                                 request.run(scope) { rulePreview = BookSourceRules.parseImport(raw); message = "静态检查完成：${rulePreview.count { it.rules != null }} 项兼容，${rulePreview.count { it.rules == null }} 项不可兼容；未联网验证" }
+                             }) { Text("静态检查并预览") }
+                             Button(enabled = !busy && rulePreview.any { it.rules != null }, onClick = {
+                                 val compatible = rulePreview.filter { it.rules != null }.map { it.source.copy(ruleJson = it.normalizedJson, enabled = false) }
+                                 request.run(scope) {
+                                     val payload = org.json.JSONObject().put("version", 1).put("sources", org.json.JSONArray().apply { compatible.forEach { put(ContentSourceCodec.json(it)) } }).toString()
+                                     var count = 0
+                                     mutate({ count = store.import(payload) }) { message = "已安全导入 $count 项兼容规则；来源默认关闭，请逐项联网校验后再启用" }
+                                 }
+                             }) { Text("导入兼容项（默认关闭）") }
+                         }
+                         rulePreview.forEach { entry ->
+                             Text("${entry.source.name} · ${entry.source.support.label}${if (entry.source.supportReason.isBlank()) "" else "：${entry.source.supportReason}"}",
+                                 style = MaterialTheme.typography.bodySmall, color = if (entry.rules != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                         }
+                     } else if (importMode) {
                         Text("支持单个对象、数组或 {\"version\":1,\"sources\":[…]}；字段为 name、protocol、url，可选 id、enabled、description。protocol 支持 MACCMS / OPDS / JSON_BOOKS / AUDIO_RSS。批量导入遇重复或错误时整批不写入。", style = MaterialTheme.typography.bodySmall)
                         Text("导出仅包含来源配置与原 ID，不含书架、收藏和本机文件；地址参数仍可能含私人访问值，复制或分享前请检查。", style = MaterialTheme.typography.bodySmall)
                         OutlinedTextField(importRaw, { importRaw = it.take(ContentSourceCodec.MAX_IMPORT_BYTES) }, Modifier.fillMaxWidth(), enabled = !busy, label = { Text("来源 JSON（可长按复制导出内容）") }, minLines = 4, maxLines = 8)

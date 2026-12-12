@@ -84,9 +84,9 @@ internal fun VideoLibraryContent() {
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { search() }))
                     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { search() }) { Text("搜索片库") }
-                        TextButton(onClick = { query = ""; submitted = ""; load() }) { Text("最近更新") }
+                        TextButton(onClick = { query = ""; submitted = ""; load() }, enabled = !request.loading) { Text("最近更新") }
                     }
-                    ContentSearchStatuses(sourceStatuses)
+                    ContentSearchStatuses(sourceStatuses, enabled = !request.loading) { retry -> source = retry; load() }
                 }
                 item { ContentLoading(request, "正在读取片源…"); ContentError(request) { load() } }
                 results?.let { response ->
@@ -115,8 +115,9 @@ internal fun VideoLibraryContent() {
                         ContentSourceSelector(ContentKind.VIDEO, source, ::chooseSource)
                         if (video.lines.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             video.lines.forEachIndexed { index, choice -> FilterChip(selected = index == lineIndex, onClick = {
+                                // Different lines need not have identical episode numbering/order.
+                                episodeIndex = -1
                                 lineIndex = index
-                                if (episodeIndex >= choice.episodes.size) episodeIndex = -1
                             }, label = { Text(choice.name) }) }
                         }
                     }

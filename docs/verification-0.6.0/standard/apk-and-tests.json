@@ -1,0 +1,75 @@
+{
+  "apk_sha256": "8e5f6647ed8d96e752cac1864463cd0525a7a43d5c307e17790c4cd369d0d419",
+  "apk_bytes": 73935088,
+  "native": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 9952,
+      "compressed_bytes": 4242
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpeg.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 317120,
+      "compressed_bytes": 140601
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpeg.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8,
+      "bytes": 35624931,
+      "compressed_bytes": 35438741
+    },
+    {
+      "name": "lib/arm64-v8a/libffprobe.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 233664,
+      "compressed_bytes": 79152
+    },
+    {
+      "name": "lib/arm64-v8a/libmlkit_google_ocr_pipeline.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 11064544,
+      "compressed_bytes": 4405669
+    },
+    {
+      "name": "lib/arm64-v8a/libpython.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 4384,
+      "compressed_bytes": 1577
+    },
+    {
+      "name": "lib/arm64-v8a/libpython.zip.so",
+      "type": "ZIP runtime resource container",
+      "zip_method": 8,
+      "bytes": 14305904,
+      "compressed_bytes": 14052725
+    },
+    {
+      "name": "lib/arm64-v8a/libqjs.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 916104,
+      "compressed_bytes": 434446
+    }
+  ],
+  "totals": {
+    "tests": 557,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 56,
+    "hints": 3
+  },
+  "build_result": "BUILD SUCCESSFUL in 5m 4s; 81 actionable tasks: 20 executed, 61 up-to-date",
+  "inputs": 168
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.PdfOrganizeLogicTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:33.500Z" hostname="localhost" time="0.011">
+  <properties/>
+  <testcase name="rotationNormalizesOnlyQuarterTurns" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.001"/>
+  <testcase name="rejectsRepeatedOrOutOfBoundsPages" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.001"/>
+  <testcase name="parsesAscendingRangesAndPreservesExplicitOrder" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.0"/>
+  <testcase name="malformedRangesCannotSilentlySelectDifferentPages" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.001"/>
+  <testcase name="forgedPlansCannotEscapeInputPagesOrFileNameBoundary" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.004"/>
+  <testcase name="emptyAndTooManyPagesAreRejected" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.001"/>
+  <testcase name="validatesLimitsAndProtectedDocuments" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.0"/>
+  <testcase name="selectionCanDeletePagesAndReorderWithoutDuplicatingThem" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.001"/>
+  <testcase name="limitsApplyToAggregateBytesAndOutputPages" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.001"/>
+  <testcase name="planCombinesInputsAndAppliesRotation" classname="app.xingchen.toolbox.features.PdfOrganizeLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -259,7 +259,7 @@ internal fun NovelContent() {
                         Button(onClick = { search() }) { Text("搜索书籍") }
                         if (source == "gutenberg") TextButton(onClick = { query = "l.zh"; search() }) { Text("浏览中文经典") }
                     }
-                    ContentSearchStatuses(sourceStatuses)
+                    ContentSearchStatuses(sourceStatuses, enabled = !request.loading) { retry -> source = retry; query = submitted.ifBlank { query }; search() }
                 }
                 item { ContentLoading(request, "正在搜索书源…"); ContentError(request) { search() } }
                 result?.let { response ->

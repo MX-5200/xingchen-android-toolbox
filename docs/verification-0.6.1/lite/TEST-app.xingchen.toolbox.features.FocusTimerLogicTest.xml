@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.FocusTimerLogicTest" tests="29" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:31.337Z" hostname="localhost" time="0.072">
+  <properties/>
+  <testcase name="daysUseCalendarDatesAcrossLeapDayRatherThanTwentyFourHourDurations" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.003"/>
+  <testcase name="rebootRestoresFromWallDeadlineThenUsesNewMonotonicAnchor" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.005"/>
+  <testcase name="strictCodecRejectsUnknownFieldsWrongTypesTrailingInputAndVersions" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.005"/>
+  <testcase name="rebootAfterDeadlineAdvancesPhasesAndUnknownBootCounterUsesWallFallback" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.006"/>
+  <testcase name="pauseRetainsExactRemainderAndClearsEveryAlarmAnchor" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="lateReceiverPreservesOriginalTimelineInsteadOfRestartingFullBreak" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="resumeReanchorsAndRejectsAnOldAlarmKey" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="startPersistsTwoDeadlinesAndABootAnchor" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="rebootWithClockRollbackNeverExtendsPastSavedPhaseRemainder" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="lastWorkCompletesWithoutAnExtraBreak" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="phaseBoundaryStartsBreakAndCountsCompletedWork" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="titlesDatesAndCapacityAreBoundedBeforeSaving" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.025"/>
+  <testcase name="cannotSilentlyReconfigureAnActiveOrPausedTimer" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.002"/>
+  <testcase name="daysCrudUsesStableIdsAllowsSameTitleAndPreservesOtherTimers" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="countdownHasOneCompletionAndNoPomodoroTransitions" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="sameBootWallClockJumpDoesNotChangeRemainingTime" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="twoTimersRunIndependentlyAndCanCompleteTogether" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="stalePreviousPhaseCannotFireForNextPhase" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="formatRoundsUpSubsecondsSupportsTwentyFourHoursAndClampsNegatives" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="validatesConfigurationAndActionPreconditions" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="missedWorkAndBreakPhasesCatchUpWithOneCombinedNotice" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="resetClearsRunIdentityAndReusesCurrentConfiguration" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="pausingAfterDeadlineFirstCatchesUpToCurrentPhase" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="veryLateRefreshCompletesBoundedTwelveRoundsWithoutRepeatedNotices" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <testcase name="defaultStateRoundTripsWithoutTouchingAnyClock" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="upcomingSortPutsTodayFirstThenFutureThenMostRecentPast" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.006"/>
+  <testcase name="oneRoundCompletesImmediatelyAfterItsOnlyWorkPhase" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.001"/>
+  <testcase name="strictCodecRejectsImpossibleRunAnchorsAndStageCombinations" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.005"/>
+  <testcase name="sameBootWallClockBackwardsAlsoRetainsMonotonicCountdown" classname="app.xingchen.toolbox.features.FocusTimerLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

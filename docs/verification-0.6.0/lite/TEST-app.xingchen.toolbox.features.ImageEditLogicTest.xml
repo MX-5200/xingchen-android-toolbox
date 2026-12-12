@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.ImageEditLogicTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:50:12.133Z" hostname="localhost" time="0.002">
+  <properties/>
+  <testcase name="invalidRectAndPointAreRejected" classname="app.xingchen.toolbox.features.ImageEditLogicTest" time="0.001"/>
+  <testcase name="clampAndMoveKeepRectInsideImage" classname="app.xingchen.toolbox.features.ImageEditLogicTest" time="0.0"/>
+  <testcase name="quadPointPixelMappingAndRotationAreDeterministic" classname="app.xingchen.toolbox.features.ImageEditLogicTest" time="0.001"/>
+  <testcase name="resizeCornersRespectMinimumAndBounds" classname="app.xingchen.toolbox.features.ImageEditLogicTest" time="0.0"/>
+  <testcase name="cropPixelsUsesIntegerBoundsWithoutZeroSizedOutput" classname="app.xingchen.toolbox.features.ImageEditLogicTest" time="0.0"/>
+  <testcase name="convexQuadValidationRejectsCrossingOrDegeneratePoints" classname="app.xingchen.toolbox.features.ImageEditLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

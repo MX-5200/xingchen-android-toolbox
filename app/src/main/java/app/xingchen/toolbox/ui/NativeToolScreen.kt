@@ -85,6 +85,12 @@ internal fun NativeToolScreen(
                     "stopwatch" -> StopwatchContent()
                     "scoreboard" -> ScoreboardContent()
                     "spirit_level" -> LevelContent()
+                    "storage_manager" -> StorageContent()
+                    "markdown_editor" -> MarkdownContent()
+                    "pdf_text" -> PdfTextContent()
+                    "image_metadata" -> ImageMetadataContent()
+                    "compass" -> CompassContent()
+                    "screen_ruler" -> ScreenRulerContent()
                     "device_info" -> DeviceInfoContent()
                 }
             }

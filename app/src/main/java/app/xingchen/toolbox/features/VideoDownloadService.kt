@@ -71,6 +71,14 @@ object VideoDownloads {
         val data = JSONArray().apply { files.forEach { put(JSONObject().put("path", it.path).put("title", it.title).put("mime", it.mime)) } }
         context.getSharedPreferences("xingchen-downloads", Context.MODE_PRIVATE).edit().putString("files", data.toString()).apply()
     }
+    suspend fun delete(context: Context, result: VideoDownloadFile) = withContext(Dispatchers.IO) {
+        val file = ownedFile(context, result.path) ?: error("下载文件已不存在")
+        require(file.delete()) { "无法删除应用内下载文件" }
+        val remaining = history(context).filter { it.path != result.path }
+        val data = JSONArray().apply { remaining.forEach { put(JSONObject().put("path", it.path).put("title", it.title).put("mime", it.mime)) } }
+        check(context.getSharedPreferences("xingchen-downloads", Context.MODE_PRIVATE).edit().putString("files", data.toString()).commit()) { "文件已删除，记录更新失败；重新进入会过滤失效记录" }
+    }
+
     fun ownedFile(context: Context, path: String): File? = runCatching {
         val root = File(context.filesDir, "xingchen-downloads").canonicalFile
         File(path).canonicalFile.takeIf { it.isFile && it.parentFile?.parentFile == root && it.parentFile?.name?.matches(Regex("[a-f0-9-]{36}")) == true }
@@ -120,7 +128,7 @@ class VideoDownloadService : Service() {
                 val taskDir = File(root, id).canonicalFile
                 require(taskDir.parentFile == root && taskDir.name == id && !taskDir.exists()) { "下载目录无效" }
                 check(taskDir.mkdirs()) { "无法创建下载目录，请检查剩余空间" }; directory = taskDir
-                if (spec.direct) directDownload(spec, taskDir)
+                if (spec.direct) withTimeout(30 * 60 * 1000L) { directDownload(spec, taskDir) }
                 else {
                     VideoParseEngine.initialize(applicationContext)
                     val request = YoutubeDLRequest(spec.url).addOption("--ignore-config").addOption("--no-playlist")
@@ -163,7 +171,7 @@ class VideoDownloadService : Service() {
                 VideoDownloads.publish(VideoDownloadState(title = spec.title, status = VideoParseEngine.errorMessage(e)))
             } finally {
                 withContext(NonCancellable + Dispatchers.IO) {
-                    try { processId?.let { YoutubeDL.destroyProcessById(it) } }
+                    try { if (!spec.direct) processId?.let { YoutubeDL.destroyProcessById(it) } }
                     catch (_: LinkageError) { /* Cleanup must not trigger a second native-library crash. */ }
                     catch (_: Exception) { /* Preserve the original task result if process cleanup fails. */ }
                     try {
@@ -183,35 +191,54 @@ class VideoDownloadService : Service() {
     private suspend fun directDownload(spec: VideoDownloadSpec, directory: File) = coroutineScope {
         val active = AtomicReference<HttpURLConnection?>()
         val transfer = async(Dispatchers.IO) {
-            val target = File(directory, "media.${spec.extension}")
+            val target = File(directory, "media.${spec.extension}.part")
+            val completed = File(directory, "media.${spec.extension}")
             var address = spec.url
             repeat(6) {
                 ensureActive()
-                val conn = URL(VideoParseCodec.checkedUrl(address)).openConnection() as HttpURLConnection
+                val checked = VideoParseCodec.checkedPublicUrl(address)
+                require(java.net.InetAddress.getAllByName(java.net.URI(checked).host).all { !it.isAnyLocalAddress && !it.isLoopbackAddress && !it.isLinkLocalAddress && !it.isSiteLocalAddress && !it.isMulticastAddress }) { "拒绝本地或私网下载目标" }
+                val conn = URL(checked).openConnection() as HttpURLConnection
                 active.set(conn)
                 try {
                     ensureActive()
                     conn.instanceFollowRedirects = false; conn.connectTimeout = 20_000; conn.readTimeout = 25_000
                     spec.headers.forEach(conn::setRequestProperty)
                     if (conn.responseCode in setOf(301, 302, 303, 307, 308)) {
-                        address = java.net.URI(address).resolve(conn.getHeaderField("Location") ?: error("下载重定向缺少地址")).toString(); return@repeat
+                        val next = java.net.URI(address).resolve(conn.getHeaderField("Location") ?: error("下载重定向缺少地址"))
+                        require(!(java.net.URI(address).scheme == "https" && next.scheme != "https")) { "拒绝 HTTPS 降级重定向" }
+                        address = next.toString(); return@repeat
                     }
-                    require(conn.responseCode in 200..299) { "下载来源返回 HTTP ${conn.responseCode}" }
+                    require(conn.responseCode == 200) { "下载来源返回 HTTP ${conn.responseCode}；单文件下载需要完整响应" }
                     require(!conn.contentType.orEmpty().contains("text/html", true) && !conn.contentType.orEmpty().contains("application/json", true)) {
                         "来源返回了网页或错误信息，请重新解析作品链接"
                     }
                     val size = conn.contentLengthLong; val limit = VideoDownloadRules.MAX_FILE_BYTES
-                    require(size <= limit) { "单个文件最多 2 GB" }
+                    VideoDownloadRules.validateDirectResponse(conn.contentType, size)
                     var count = 0L
-                    conn.inputStream.use { input -> target.outputStream().use { output ->
+                    conn.inputStream.buffered().use { input -> target.outputStream().use { output ->
+                        input.mark(512)
+                        val prefix = ByteArray(512)
+                        var prefixBytes = 0
+                        while (prefixBytes < prefix.size) {
+                            ensureActive()
+                            val read = input.read(prefix, prefixBytes, prefix.size - prefixBytes)
+                            if (read < 0) break
+                            if (read > 0) prefixBytes += read
+                        }
+                        VideoDownloadRules.validatePrefix(prefix.copyOf(prefixBytes))
+                        input.reset()
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
                             ensureActive(); val n = input.read(buffer); if (n < 0) break
+                            if (n == 0) continue
                             count += n; require(count <= limit) { "单个文件最多 2 GB" }; output.write(buffer, 0, n)
                             update(spec.title, if (size > 0) count * 100f / size else 0f, "已下载 ${count / 1024} KB")
                         }
                     } }
-                    require(size < 0 || count == size) { "下载未完整，请重试" }
+                    require(count > 0 && (size < 0 || count == size)) { "下载为空或未完整，请重试" }
+                    ensureActive()
+                    require(target.renameTo(completed)) { "无法完成下载文件" }
                     return@async
                 } finally { active.compareAndSet(conn, null); conn.disconnect() }
             }

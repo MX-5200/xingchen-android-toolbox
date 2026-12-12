@@ -21,5 +21,23 @@ object VideoDownloadRules {
         return (primary + if (imageDownload) emptyList() else names.filter(subtitle::matches)).toSet()
     }
 
+    fun extension(url: String, fallback: String): String = java.net.URI(url).path.orEmpty().substringAfterLast('.', "").lowercase(Locale.ROOT).takeIf { it in video + audio + images + setOf("m3u8", "mpd") } ?: fallback
+
+    fun needsEngine(format: ParsedVideoFormat): Boolean = format.engineRequired ||
+        format.extension.lowercase(Locale.ROOT) in setOf("m3u8", "mpd") ||
+        extension(format.url, "") in setOf("m3u8", "mpd") || (format.hasVideo && !format.hasAudio)
+
+    fun validateDirectResponse(type: String?, bytes: Long) {
+        val mime = type.orEmpty().substringBefore(';').trim().lowercase(Locale.ROOT)
+        require(bytes <= MAX_FILE_BYTES) { "单个文件最多 2 GB" }
+        require(mime.isBlank() || mime.startsWith("video/") || mime.startsWith("audio/") || mime.startsWith("image/") || mime in setOf("application/octet-stream", "binary/octet-stream")) { "来源返回非媒体数据，请重新解析" }
+    }
+
+    fun validatePrefix(bytes: ByteArray) {
+        val text = bytes.toString(Charsets.UTF_8).trimStart().lowercase(Locale.ROOT)
+        require(!text.startsWith("<!doctype") && !text.startsWith("<html") && !text.startsWith("<?xml") && !text.startsWith("{") && !text.startsWith("[")) { "来源返回网页或 JSON，未保存为媒体" }
+        require(!text.startsWith("#extm3u")) { "来源返回 HLS 清单，请选择引擎下载" }
+    }
+
     fun imageExtension(extension: String): Boolean = extension.lowercase(Locale.ROOT) in images
 }

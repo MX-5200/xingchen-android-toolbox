@@ -22,33 +22,42 @@ import java.net.URLEncoder
 import java.util.UUID
 
 object VideoParseEngine {
-    enum class Mode(val label: String) { AUTO("智能匹配"), SHORT("短视频"), YTDLP("yt-dlp"), AGGREGATE("聚合解析") }
+    enum class Mode(val label: String) { AUTO("智能回退"), SHORT("本机公开页"), YTDLP("yt-dlp"), AGGREGATE("多路聚合"), KIT9("Kit9 API"), CUSTOM("自配 JSON API") }
     private const val AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36"
 
     private val initializationMutex = Mutex()
     private var youtubeInitialized = false
 
     suspend fun parse(context: Context, text: String, mode: Mode): ParsedVideo {
-        val link = VideoParseCodec.link(text)
-        if (mode == Mode.YTDLP) return ytInfo(context, link)
-        val local = try { publicPage(link) }
-            catch (cancel: CancellationException) { throw cancel }
-            catch (_: Exception) { null }
-        if (mode != Mode.AGGREGATE && local != null) return local
-        val upstream = try { ytInfo(context, link) }
-            catch (timeout: kotlinx.coroutines.TimeoutCancellationException) { if (local != null) null else throw timeout }
-            catch (cancel: CancellationException) { throw cancel }
-            catch (error: LinkageError) { if (local != null) null else throw error }
-            catch (error: Exception) { if (local != null) null else throw error }
-        if (local != null && upstream != null) return local.copy(
-            provider = "聚合 · ${local.provider} + ${upstream.provider}",
-            formats = (local.formats + upstream.formats.map { it.copy(id = "yt:${it.id}") }).distinctBy { it.url },
-            images = (local.images + upstream.images).distinct()
-        )
-        return upstream ?: local ?: error("未取得可用媒体")
+        val link = VideoParseCodec.checkedPublicUrl(VideoParseCodec.link(text))
+        val config = VideoParserSettings.load(context)
+        val names = when (mode) {
+            Mode.SHORT -> listOf("本机公开页")
+            Mode.KIT9 -> listOf("Kit9")
+            Mode.CUSTOM -> listOf("自配 API")
+            Mode.YTDLP -> listOf("yt-dlp")
+            Mode.AUTO, Mode.AGGREGATE -> listOf("本机公开页", "Kit9") +
+                (if (config.template.isNotBlank()) listOf("自配 API") else emptyList()) +
+                (if (app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE) listOf("yt-dlp") else emptyList())
+        }
+        return runVideoBackends(names, mode == Mode.AGGREGATE) { name ->
+            when (name) {
+                "本机公开页" -> publicPage(link)
+                "Kit9" -> {
+                    val api = VideoParserConfig(VideoBackendJson.KIT9)
+                    VideoBackendJson.parse(page(api.address(link), maxBytes = 2_000_000).second, link, name, api, kit9 = true)
+                }
+                "自配 API" -> {
+                    require(config.template.isNotBlank()) { "请先配置 JSON API" }
+                    VideoBackendJson.parse(page(config.address(link), maxBytes = 2_000_000).second, link, name, config)
+                }
+                else -> ytInfo(context, link)
+            }
+        }
     }
 
     suspend fun initialize(context: Context) = initializationMutex.withLock {
+        require(app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE) { "精简版不含 Python / FFmpeg；请使用标准版或 API / 本机公开页解析" }
         if (youtubeInitialized) return@withLock
         engineStage(context, "YoutubeDL.init") {
             runInterruptible(Dispatchers.IO) {
@@ -145,13 +154,14 @@ object VideoParseEngine {
         }
         val (resolved, html) = page(link)
         val host = URI(resolved).host.orEmpty()
-        if (host.endsWith("iesdouyin.com") || host.endsWith("douyin.com")) {
+        if (VideoParseCodec.hostMatches(host, "iesdouyin.com") || VideoParseCodec.hostMatches(host, "douyin.com")) {
             VideoParseCodec.douyin(html, link)?.let { return@withContext it }
         }
-        if (host.endsWith("bilibili.com") || host == "b23.tv") {
+        if (VideoParseCodec.hostMatches(host, "bilibili.com") || host == "b23.tv") {
             val bv = Regex("BV[0-9A-Za-z]{10}").find(resolved)?.value ?: Regex("BV[0-9A-Za-z]{10}").find(html)?.value
             if (bv != null) bilibili(bv, link)?.let { return@withContext it }
         }
+        VideoPublicPageCodec.parse(html, link, resolved)?.let { return@withContext it }
         val document = Jsoup.parse(html, resolved)
         val title = document.selectFirst("meta[property=og:title]")?.attr("content")?.takeIf { it.isNotBlank() }
             ?: document.title().take(300).ifBlank { "分享作品" }
@@ -177,7 +187,7 @@ object VideoParseEngine {
                     is org.json.JSONArray -> for (i in 0 until value.length().coerceAtMost(100)) visit(value.opt(i), depth + 1)
                 }
             }
-            runCatching { visit(org.json.JSONTokener(element.data()).nextValue()) }
+            runCatching { VideoBackendJson.checkJsonDepth(element.data()); visit(org.json.JSONTokener(element.data()).nextValue()) }
         }
         if (urls.isEmpty()) return@withContext null
         ParsedVideo(link, title, provider = "公开网页 · 视频标签 / 结构化数据", formats = urls.take(20).mapIndexed { i, url ->
@@ -204,33 +214,8 @@ object VideoParseEngine {
             listOf(ParsedVideoFormat("bili", "公开可用画质", "mp4", url, true, true, durl.getJSONObject(0).optLong("size"), headers)), headers = headers)
     }
 
-    private suspend fun page(input: String, extra: Map<String, String> = emptyMap()): Pair<String, String> {
-        var link = input
-        repeat(6) {
-            currentCoroutineContext().ensureActive()
-            val conn = URL(VideoParseCodec.checkedUrl(link)).openConnection() as HttpURLConnection
-            try {
-                conn.instanceFollowRedirects = false; conn.connectTimeout = 15_000; conn.readTimeout = 20_000
-                conn.setRequestProperty("User-Agent", AGENT); extra.forEach(conn::setRequestProperty)
-                val status = conn.responseCode
-                if (status in setOf(301, 302, 303, 307, 308)) {
-                    link = URI(link).resolve(conn.getHeaderField("Location") ?: error("重定向缺少地址")).toString()
-                    return@repeat
-                }
-                require(status in 200..299) { "来源返回 HTTP $status" }
-                val bytes = ByteArrayOutputStream()
-                conn.inputStream.use { stream ->
-                    val buffer = ByteArray(32 * 1024)
-                    while (true) {
-                        currentCoroutineContext().ensureActive(); val n = stream.read(buffer); if (n < 0) break
-                        require(bytes.size() + n <= 4_000_000) { "页面信息过大" }; bytes.write(buffer, 0, n)
-                    }
-                }
-                return link to bytes.toString("UTF-8")
-            } finally { conn.disconnect() }
-        }
-        error("来源重定向次数过多")
-    }
+    private suspend fun page(input: String, extra: Map<String, String> = emptyMap(), maxBytes: Int = 4_000_000): Pair<String, String> =
+        withTimeout(45_000) { VideoParserHttp.get(input, extra, maxBytes) }
 
     fun errorMessage(error: Throwable): String {
         if (error is LinkageError) return when (error) {

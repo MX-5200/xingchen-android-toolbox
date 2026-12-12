@@ -9,12 +9,12 @@ import java.util.Locale
 data class ParsedVideoFormat(
     val id: String, val label: String, val extension: String, val url: String,
     val hasVideo: Boolean, val hasAudio: Boolean, val bytes: Long = 0,
-    val headers: Map<String, String> = emptyMap()
+    val headers: Map<String, String> = emptyMap(), val engineRequired: Boolean = false
 )
 data class ParsedVideo(
     val pageUrl: String, val title: String, val author: String = "", val provider: String,
     val duration: Double = 0.0, val formats: List<ParsedVideoFormat>, val images: List<String> = emptyList(),
-    val headers: Map<String, String> = emptyMap()
+    val headers: Map<String, String> = emptyMap(), val attempts: List<VideoBackendAttempt> = emptyList()
 ) {
     val preview: ParsedVideoFormat? get() = formats.lastOrNull { it.hasVideo && it.hasAudio }
 }
@@ -29,7 +29,7 @@ object VideoParseCodec {
     }
 
     fun checkedUrl(value: String): String {
-        require(value.length in 8..8192) { "链接长度无效" }
+        require(value.length in 8..8192 && value.none { it.isWhitespace() || it.isISOControl() }) { "链接长度无效" }
         val uri = runCatching { URI(value) }.getOrNull() ?: error("链接格式无效")
         require(uri.scheme?.lowercase(Locale.ROOT) in setOf("http", "https") && !uri.host.isNullOrBlank() && uri.rawUserInfo == null) {
             "仅支持不含账号密码的 http / https 链接"
@@ -66,11 +66,11 @@ object VideoParseCodec {
                 val label = listOfNotNull(if (height > 0) "${height}p" else if (video) "视频" else "音频", ext.uppercase(Locale.ROOT),
                     note, if (video && !audio) "另合并音轨" else null).joinToString(" · ")
                 ParsedVideoFormat(id, label.take(160), ext, url, video, audio,
-                    item.optLong("filesize", item.optLong("filesize_approx", 0)), common + headers(item.optJSONObject("http_headers")))
+                    item.optLong("filesize", item.optLong("filesize_approx", 0)), common + headers(item.optJSONObject("http_headers")), engineRequired = true)
             }
         }.takeLast(100).toMutableList()
         val direct = root.optString("url")
-        if (formats.isEmpty() && validUrl(direct)) formats += ParsedVideoFormat("best", "默认格式", root.optString("ext", "mp4"), direct, true, true, headers = common)
+        if (formats.isEmpty() && validUrl(direct)) formats += ParsedVideoFormat("best", "默认格式", root.optString("ext", "mp4"), direct, true, true, headers = common, engineRequired = true)
         require(formats.isNotEmpty()) { "此页面未提供可下载的公开媒体，可能需要平台登录或当前引擎不支持" }
         return ParsedVideo(page, root.optString("title", "视频").take(300), root.optString("uploader", root.optString("creator")).take(180),
             "yt-dlp · ${root.optString("extractor_key", root.optString("extractor", "通用"))}", root.optDouble("duration", 0.0).takeIf { it.isFinite() } ?: 0.0,
@@ -100,6 +100,16 @@ object VideoParseCodec {
             "抖音公开分享页", formats = formats, images = images.take(100), headers = hdr)
     }
 
-    fun validUrl(value: String): Boolean = runCatching { checkedUrl(value); true }.getOrDefault(false)
+    fun hostMatches(host: String, expected: String): Boolean = host.equals(expected, true) || host.endsWith(".$expected", true)
+
+    fun checkedPublicUrl(value: String): String {
+        val checked = checkedUrl(value)
+        val host = URI(checked).host.lowercase(Locale.ROOT).removePrefix("[").removeSuffix("]")
+        require(host != "localhost" && !host.endsWith(".localhost") && !host.endsWith(".local") &&
+            !host.contains(':') && !host.matches(Regex("[0-9.]+")) && host.contains('.')) { "仅允许公开域名地址" }
+        return checked
+    }
+
+    fun validUrl(value: String): Boolean = runCatching { checkedPublicUrl(value); true }.getOrDefault(false)
     private fun JSONArray?.isNullOrEmpty() = this == null || length() == 0
 }

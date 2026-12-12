@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.tools.ExtendedToolEngineTest" tests="53" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:50:13.345Z" hostname="localhost" time="0.11">
+  <properties/>
+  <testcase name="fractionNormalizesSignsZeroAndWholeNumbers" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.013"/>
+  <testcase name="timezoneRejectsBadDatesZoneIdsOffsetsAndUnsupportedPolicies" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.004"/>
+  <testcase name="loanRemainsStableForTinyRatesAndOneMonth" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="timezoneConvertsZoneIdsAndReportsOffsets" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="hexAcceptsOnlyCompleteBytesAndAsciiByteSeparators" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="angleUsesPiAndPreservesSignedMultipleRevolutions" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="htmlEscapesSpecialCharactersWithoutParsingMarkup" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="statisticsAvoidsVarianceCancellationWithLargeCommonOffset" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="bmiRejectsImpossibleValuesAndNonFiniteNumbers" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="storageDistinguishesSiIecAndBits" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="htmlHasLinearScanningAndBoundedExpansion" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.009"/>
+  <testcase name="powerDistinguishesHorsepowerDefinitions" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="statisticsUsesPopulationDeviationAndMedian" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.002"/>
+  <testcase name="loanRejectsInvalidTermsRatesAndPrincipal" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.003"/>
+  <testcase name="conversionsRejectInvalidUnitsNonFiniteNumbersAndNegativeSizes" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="timezoneHandlesNonHourDstOverlap" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.002"/>
+  <testcase name="volumeDistinguishesUsAndImperialGallons" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="hexRejectsOverlongSurrogateTruncatedAndOutOfRangeUtf8" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.005"/>
+  <testcase name="statisticsSupportsTinyAndLargeFiniteScales" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="compoundRejectsExcessiveGrowthWithoutHugeOutputs" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="compoundHandlesZeroYearsZeroPrincipalAndTotalLoss" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="timezoneRejectsDstGapsRatherThanShiftingTime" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="lineNumberRoundTripsBlankAndTrailingLines" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="dateAdditionHandlesLeapYearsAndMonthEndClamping" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.002"/>
+  <testcase name="bmiUsesAdultReferenceAndUnroundedThresholds" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="energyDistinguishesCaloriesAndElectricalUnits" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="uriSupportsRelativeOpaqueAndIpv6Forms" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="statisticsSupportsSingleValueAndExactCancellation" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="removingLineNumbersDoesNotRemoveDecimalNumbersOrOrdinaryText" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="integerToolsAccept256DigitsAndRejectLargerOrNonIntegerInputs" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.003"/>
+  <testcase name="loanMatchesKnownAmortizedPayment" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="timezoneOverlapPolicySelectsActualEarlierOrLaterInstant" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="gcdAndLcmSupportNegativesAndAllZeroCases" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="dispatcherRejectsUnknownActionsAndExcessiveInput" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="htmlRejectsInvalidNumericScalars" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="htmlUnescapesCommonAndNumericEntitiesExactlyOneLayer" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="loanMaximumTermIsBoundedAndFinite" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.007"/>
+  <testcase name="uriParsingPreservesEncodedComponentsAndNeverResolvesHosts" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="statisticsBoundsCountAndRejectsMalformedOrHugeExponents" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.021"/>
+  <testcase name="textCleanHandlesUnicodeWhitespaceAndNormalizesNewlines" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="deletingBlankLinesPreservesOtherLineContentsAndZeroWidthCharacters" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="loanZeroRateDoesNotDivideByZeroOrAccumulateRoundedPayments" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="annualCompoundUsesNoContributionsAndAllowsLosses" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="strictUtf8HexRoundTripsEmojiNullAndBom" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="workdaysExcludesStartIncludesEndAndDoesNotApplyHolidays" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="dateAdditionRejectsInvalidDatesAmountsAndOverflowYears" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="everyAddedToolHasAValidDefaultExampleAndStableUniqueFields" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.002"/>
+  <testcase name="workdaysUsesConstantTimeForFullDateRange" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="reverseWorkdaysUsesActualDirectionAndSameEndpointRule" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="uriRejectsMalformedEscapesHttpHostsPortsAndOversizedInputs" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.001"/>
+  <testcase name="fractionKeepsArbitraryPrecisionRatherThanOverflowingLong" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <testcase name="lineNumbersBoundLinesStartAndOutput" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.012"/>
+  <testcase name="pressureUsesCorrectDefinitionsAndAllowsSignedGaugeValues" classname="app.xingchen.toolbox.tools.ExtendedToolEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

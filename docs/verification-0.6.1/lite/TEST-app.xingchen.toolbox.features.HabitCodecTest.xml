@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.HabitCodecTest" tests="37" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:31.426Z" hostname="localhost" time="0.656">
+  <properties/>
+  <testcase name="checkingAndUncheckingSortDatesAndPreserveOtherHabits" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.003"/>
+  <testcase name="aMaximumCountUnicodeStateStaysWithinTheEncodedByteBound" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.172"/>
+  <testcase name="gapsResetCurrentStreakWhileLongestCountsAnEarlierRun" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.002"/>
+  <testcase name="statsHandleBothSupportedYearEdgesWithoutDateOverflow" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="parsesStrictDatesIncludingLeapDaysAndSupportedYearEdges" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="renamingKeepsIdsDatesAndOrderWhileAllowingTheSameHabitsOwnCaseChange" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="engineEnforcesHabitAndPerHabitDateLimitsWithoutBreakingIdempotencyOrRemoval" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.021"/>
+  <testcase name="streaksCrossYearBoundariesAndLeapDaysWithoutCountingFutureDates" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="mutationsRejectUnknownIdsEvenForAnUncheckedNoop" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.002"/>
+  <testcase name="repeatedChecksAndUnchecksAreIdempotentAndDoNotMutateTheirInput" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="aggregateDateLimitIsCheckedAcrossOtherwiseValidHabits" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.22"/>
+  <testcase name="addingTrimsNamesKeepsOrderAndRejectsDuplicateNamesAndIds" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.002"/>
+  <testcase name="futureChecksAreRejectedButPreservedFutureDatesCanBeUncheckedAfterClockChanges" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="versionMustBeAnExactIntegerOneWithoutCoercionOrRounding" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="encodeAndDecodeRejectUnsafeIdsNoncanonicalNamesAndUnsupportedYears" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.002"/>
+  <testcase name="engineEnforcesAggregateDatesAndAllowsRemovingThenAddingAtTheLimit" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.135"/>
+  <testcase name="normalizesNamesWithoutLosingUnicodeOrInternalSpaces" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="perHabitDateLimitIsInclusiveForEncodeAndDecode" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.034"/>
+  <testcase name="unicodeRoundTripSortsDatesKeepsHabitOrderAndRetainsFutureDates" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="checkingAndUncheckingBothRejectUnsupportedYears" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.002"/>
+  <testcase name="decodeRejectsNonStringAndInvalidDateElements" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="emptyAndFutureOnlyStatsHaveNoRecordedDaysOrStreaks" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="rejectsMalformedRootsAndTrailingInput" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="rejectsBlankLongAndUnsafeNamesIncludingControlsAtTheirEdges" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="duplicateIdsAreRejectedEvenWithDifferentNamesAndDates" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="currentStreakStartsYesterdayWhenTodayIsNotChecked" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="rejectsMissingUnknownAndWrongTypedRootFields" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="emptyStateUsesVersionOneAndAnExplicitHabitArray" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="rejectsInvalidDatesAndNonIsoSpellingsWithoutTrimmingOrRollover" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="habitFieldsAndElementsMustHaveTheirExactSchemaTypes" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.003"/>
+  <testcase name="encodingCanonicalDatesDoesNotMutateTheSourceList" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="deletingOneHabitPreservesAllOtherHistoryAndRelativeOrder" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="currentStreakStartsTodayAndIsIndependentOfInputOrder" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.0"/>
+  <testcase name="habitCountIdLengthAndNameLengthBoundsAreInclusive" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.006"/>
+  <testcase name="duplicateNamesAreRejectedIgnoringCaseIncludingUnicode" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <testcase name="utf8ByteLimitIncludesMultibyteCharactersAndIsInclusive" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.034"/>
+  <testcase name="duplicateDatesAreRejectedRatherThanSilentlyRemoved" classname="app.xingchen.toolbox.features.HabitCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

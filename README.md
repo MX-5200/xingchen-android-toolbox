@@ -1,12 +1,37 @@
 # 星辰 · Xingchen
 
-（信息可能非最新，请以实际文件为准。）
+原生 Kotlin + Jetpack Compose Android 工具箱。当前预览版为 **0.6.1-preview**，要求 **Android 13 / API 33 及以上**；默认构建 **arm64-v8a**，可用 `-Pxingchen.abis=x86_64` 单独构建模拟器版本。
 
-原生 Kotlin + Jetpack Compose Android 工具箱。当前预览版为 **0.5.0-preview**，要求 **Android 13 / API 33 及以上**，支持 **arm64-v8a / x86_64**。源码仓库与发布附件见下方链接。
+0.6.0 增加 Kit9 / 自配 JSON API / 本机公开页 / yt-dlp 多路视频解析、6 个新工具、内容源扩展与储存管理。首次解析公开页、API 或普通 HTTP 单文件下载无需初始化 Python。保留三套界面、随包中英文 OCR、原有记录与文件工具；真实 Android 播放、转码和 UI 验收仍由用户自行测试，本轮不操控手机。
 
-本机计算与记录保留。0.5.0 增加三套可切换界面风格、统一工具内页、ZIP/PDF整理/批量图片/批量重命名、专注计时、本地影音处理、图片编辑和中英文 OCR；视频引擎加入阶段自检与脱敏诊断。0.4.1 视频故障根因尚未由历史证据确认；设备播放、转码、下载和文件提供器验收以本版验证记录的实际状态为准。
+0.6.1 优化首页无结果状态、内容卡片与影音交互，新增声明式书源的安全导入、有限兼容检查与来源管理；对 Voyage 的 780 条原始数据完成静态分类，但不执行其中脚本、不搬运凭据，也不把候选源冒充已适配。细节见[0.6.1 更新记录](docs/CHANGELOG-0.6.1.md)、[Voyage 审计](docs/VOYAGE-BOOK-SOURCES-0.6.1.md)及[书源兼容范围](docs/BOOK-SOURCES-0.6.1.md)。
 
-目录共 81 个入口，包括 48 个通用计算/文本工具和 33 个原生流程；数量不代表所有第三方来源、编码器、设备和网络场景均已验证。
+目录共 **87 个入口**，包括 48 个通用计算/文本工具和 39 个原生流程；数量不代表所有第三方来源、编码器、设备和网络场景均已验证。
+
+## 0.6.1 改进
+
+- 首页搜索空态提供直接查看全部工具的入口；内容卡片增强加载、失败占位和无障碍说明。
+- 视频、音乐与影视页改善清除、请求中禁用、回退与逐路状态反馈；保留原有播放、取消和来源重试流程。
+- 声明式 Reading 书源仅接受有界 HTML/CSS / JSONPath 子集；拒绝脚本、登录、鉴权、Cookie、POST 和任意正则，不执行导入内容。离线兼容不是在线可用证明，单源联网校验和真实网站状态仍须分别判断。
+- Voyage 原资产静态审计为 780 项，其中 263 项仅属候选；将原始对象直接交给本版有限安全导入器时，因私有配置、登录、脚本、未实现规则或字段不完整而全部拒绝。这个结果只描述导入边界，不表示 780 个网站均不可用；当前确认的实际来源仍是项目独立实现的 QQ、古腾堡、中文/英文维基文库和古文岛。没有宣称全部接入或全量在线验证。
+- 本地书源的启用状态写入后可在重新读取时保留；新导入的声明式规则仍默认关闭。
+
+界面改动范围及未做的设备验收见[0.6.1 UI 说明](docs/UI-0.6.1.md)。
+
+## 0.6.0 新增功能
+
+|功能|实现范围|
+|---|---|
+|多路视频解析|本机公开页、Kit9、自配 HTTPS JSON API、标准版 yt-dlp；首成功回退、逐路状态、多路聚合去重；Kit9 官方抖音例子真实 HTTP 成功，其他平台的证据边界见[解析说明](docs/VIDEO-PARSERS-0.6.0.md)|
+|新增内容来源|古文岛公开古籍索引、英文文库、光速/U酷/暴风、iTunes 短试听；当前共 5 书源、6 片源、5 音源；失败源单独重试、影视切线停止旧播放、试听标识和原站入口，见[来源证据](docs/SOURCES-0.6.0.md)|
+|Markdown 编辑器|CommonMark 编辑和静态预览、手动保存草稿、导入 MD/TXT、导出 MD/HTML；不执行 HTML、脚本或加载网络图片|
+|PDF 文字提取|按页提取现有文字层，复制或导出 TXT；不含自动 OCR，128 MiB / 200 万字符上限|
+|图片信息与隐私|读取尺寸/格式及可读 EXIF、GPS 存在状态；重新编码生成无 EXIF 的 PNG 副本，非无损元数据编辑|
+|指南针与屏幕尺|磁北方位和锁定、精度提示；厘米刻度、双游标和实体尺校准，无硬件时显示缺失状态|
+|储存空间|安装包/系统原生文件/运行组件/缓存/导入/下载分类；按类别清理旧临时结果，个人内容保留；下载列表可确认删除应用内作品|
+|标准与精简包|标准版按 ABI 减重，保留 Python/FFmpeg；精简版省去这两套原生运行时，保留 OCR/内容播放/API/直链；HLS/DASH 下载、分轨合并与影音转码使用标准版|
+
+精简版与标准版共用应用 ID、版本号和预览签名，可覆盖切换；精简版可在「我的 → 储存空间」确认移除旧标准版解压的运行组件。缓存文件逻辑大小与系统显示的安装占用不同，新包体积见[0.6.0 验证记录](docs/VERIFICATION-0.6.0.md)。
 
 ## 0.5.0 新增功能
 
@@ -106,13 +131,17 @@
 ```sh
 sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0'
 ./gradlew testDebugUnitTest assemblePreview lintPreview
+# 精简版（同一输出路径，先保存标准版安装包）
+./gradlew -Pxingchen.lite=true assemblePreview
+# 单独构建模拟器版本
+./gradlew -Pxingchen.abis=x86_64 assemblePreview
 ```
 
 `preview` 从 release 配置派生，启用 R8/资源裁剪并使用本机预览证书；它不是正式发布签名。优化安装包位于 `app/build/outputs/apk/preview/app-preview.apk`。SDK 37.2 是编译版本，最低安装版本仍为 API 33。
 
 手机 ARM64 Ubuntu/proot 环境使用 `./scripts/build-local.sh`；构建依赖位于工程外，可用 `XINGCHEN_BUILD_ROOT` 指定。源码包不含本地 SDK、缓存、Git 元数据或签名私钥。
 
-0.5.0 的完整构建、测试、Lint、APK 签名和设备验证证据将在[本版验证记录](docs/VERIFICATION-0.5.0.md)补齐；视频引擎设备启动和公开站点解析仍未通过验收，不作可用声明。0.4.1 的历史验证见 [0.4.1 验证记录](docs/VERIFICATION-0.4.1.md)，版本变化见 [0.4.1 更新记录](docs/CHANGELOG-0.4.1.md)。[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)已有 [v0.4.0-preview](https://github.com/MX-5200/xingchen-android-toolbox/releases/tag/v0.4.0-preview)发布页；本轮只提交源码，不自动创建新版发行版。旧版记录保留在 [0.4.0 验证](docs/VERIFICATION-0.4.0.md)、[0.3.0 验证](docs/VERIFICATION.md)、[抽签验证](docs/VERIFICATION-DRAW-LOTS.md)和 [打卡课表记账验证](docs/VERIFICATION-DAILY-TOOLS.md)。
+0.6.1 的本机构建、测试、Lint、APK 签名、校验和及源码一致性见[验证记录](docs/VERIFICATION-0.6.1.md)。本轮未安装/操控手机；网络、JVM 与静态检查结果不等同于 Android 设备端到端验证。旧版记录见[0.6.0 验证](docs/VERIFICATION-0.6.0.md)、[0.5.0 验证](docs/VERIFICATION-0.5.0.md)、[0.4.1 验证](docs/VERIFICATION-0.4.1.md)、[0.4.0 验证](docs/VERIFICATION-0.4.0.md)、[0.3.0 验证](docs/VERIFICATION.md)、[抽签验证](docs/VERIFICATION-DRAW-LOTS.md)和[日常记录验证](docs/VERIFICATION-DAILY-TOOLS.md)。[公开源码仓库](https://github.com/MX-5200/xingchen-android-toolbox)将附带 0.6.1 预览产物发布。
 
 ## 来源与许可
 

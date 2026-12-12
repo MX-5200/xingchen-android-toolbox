@@ -48,8 +48,16 @@ internal fun VideoParseContent() {
     var job by remember { mutableStateOf<Job?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var attempts by remember { mutableStateOf(emptyList<VideoBackendAttempt>()) }
+    var showApi by rememberSaveable { mutableStateOf(false) }
+    val initialConfig = remember { VideoParserSettings.load(context) }
+    var apiTemplate by rememberSaveable { mutableStateOf(initialConfig.template) }
+    var mediaPath by rememberSaveable { mutableStateOf(initialConfig.mediaPath) }
+    var imagePath by rememberSaveable { mutableStateOf(initialConfig.imagesPath) }
+    var titlePath by rememberSaveable { mutableStateOf(initialConfig.titlePath) }
     val downloading by VideoDownloads.state.collectAsState()
     var history by remember { mutableStateOf(emptyList<VideoDownloadFile>()) }
+    var deleting by remember { mutableStateOf<VideoDownloadFile?>(null) }
     var saving by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
@@ -71,6 +79,14 @@ internal fun VideoParseContent() {
         } catch (e: LinkageError) { error = VideoParseEngine.errorMessage(e) }
         catch (e: Exception) { error = e.message ?: "下载无法启动" }
     }
+    deleting?.let { file -> AlertDialog(onDismissRequest = { deleting = null }, title = { Text("删除应用内下载？") }, text = { Text("将删除 ${file.title} 的应用内文件；已另存到系统目录的副本保留。此操作不可撤销。") }, confirmButton = { TextButton(onClick = {
+        deleting = null
+        scope.launch {
+            try { VideoDownloads.delete(context, file); history = withContext(Dispatchers.IO) { VideoDownloads.history(context) }; notice = "已删除应用内下载文件" }
+            catch (cancel: CancellationException) { throw cancel }
+            catch (failure: Exception) { error = failure.message }
+        }
+    }) { Text("确认删除") } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text("取消") } }) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { ToolHero("把喜欢的内容保存下来", "粘贴分享文字或媒体链接，解析后选择画质，再下载到本机。", Icons.Outlined.VideoLibrary, "视频 · 短视频 · 图集 · 音频") }
         item {
@@ -92,7 +108,8 @@ internal fun VideoParseContent() {
                         Button(enabled = !busy && text.isNotBlank(), onClick = {
                             busy = true; error = null; notice = null; parsed = null; playing = false
                             job = scope.launch {
-                                try { parsed = VideoParseEngine.parse(context, text, mode); selected = "best" }
+                                try { attempts = emptyList(); parsed = VideoParseEngine.parse(context, text, mode); attempts = parsed?.attempts.orEmpty(); selected = "best" }
+                                catch (e: VideoParseFailure) { attempts = e.attempts; error = "所有已选解析方式均失败，请查看逐路结果" }
                                 catch (e: kotlinx.coroutines.TimeoutCancellationException) { error = "解析超时，请稍后重试或切换解析方式" }
                                 catch (e: CancellationException) { notice = "已取消解析"; throw e }
                                 catch (e: LinkageError) { error = VideoParseEngine.errorMessage(e) }
@@ -101,17 +118,34 @@ internal fun VideoParseContent() {
                             }
                         }) { Text("解析作品") }
                         if (busy) TextButton(onClick = { job?.cancel() }) { Text("取消") }
+                         if (!busy && text.isNotBlank()) TextButton(onClick = { text = ""; parsed = null; attempts = emptyList(); error = null; notice = null; playing = false }) { Text("清除") }
                     }
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(when (mode) {
-                        VideoParseEngine.Mode.AUTO -> "自动匹配公开分享页与 yt-dlp；所有解析请求直接发往内容来源。"
-                        VideoParseEngine.Mode.SHORT -> "尝试抖音公开分享页、B站公开接口；其他短视频使用 yt-dlp 适配。"
-                        VideoParseEngine.Mode.YTDLP -> "使用内置 yt-dlp 引擎。站点规则变化时，可在下方更新引擎。"
-                        VideoParseEngine.Mode.AGGREGATE -> "聚合公开网页视频标签、结构化数据和 yt-dlp 的解析结果。"
+                        VideoParseEngine.Mode.AUTO -> "按本机公开页 → Kit9 → 已配置 API → yt-dlp 回退；前面成功便不启动 Python。"
+                        VideoParseEngine.Mode.SHORT -> "只读公开网页/平台 JSON，不启动 Python；平台登录、挑战或结构变化会失败。"
+                        VideoParseEngine.Mode.YTDLP -> if (app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE) "使用标准版内置 yt-dlp。" else "精简版不含 Python/FFmpeg，请选择本机公开页或 API。"
+                        VideoParseEngine.Mode.AGGREGATE -> "逐路合并真实结果并去重，同时显示各路失败；标准版可能启动 Python。"
+                        VideoParseEngine.Mode.KIT9 -> "将分享链接传给 apis.kit9.cn；第三方可能记录链接和网络信息。"
+                        VideoParseEngine.Mode.CUSTOM -> "将分享链接传给你配置的 HTTPS JSON API；不会发送应用 Cookie 或账号。"
                     }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+        item {
+            TextButton(onClick = { showApi = !showApi }) { Text(if (showApi) "收起 API 配置" else "自配聚合 JSON API") }
+            if (showApi) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(apiTemplate, { apiTemplate = it.take(6000) }, enabled = !busy, modifier = Modifier.fillMaxWidth(), label = { Text("HTTPS 模板，包含 {link}") })
+                OutlinedTextField(mediaPath, { mediaPath = it.take(120) }, enabled = !busy, label = { Text("视频 URL 字段，如 data.url") })
+                OutlinedTextField(imagePath, { imagePath = it.take(120) }, enabled = !busy, label = { Text("图集字段，如 data.images") })
+                OutlinedTextField(titlePath, { titlePath = it.take(120) }, enabled = !busy, label = { Text("标题字段，如 data.title") })
+                Button(enabled = !busy, onClick = {
+                    runCatching { VideoParserSettings.save(context, VideoParserConfig(apiTemplate, mediaPath, imagePath, titlePath)); notice = "已保存 API 配置" }.onFailure { error = it.message }
+                }) { Text("保存配置（留空地址可关闭）") }
+            }
+            Text("智能回退/聚合可能向 Kit9 或自配服务器传输作品分享链接；本机公开页只请求原始来源。仅提交你愿意交给该服务的公开链接。", style = MaterialTheme.typography.bodySmall)
+        }
+        items(attempts) { attempt -> ToolNotice("${attempt.backend} · ${if (attempt.success) "成功" else "失败"}：${attempt.message}", error = !attempt.success) }
         error?.let { item { ToolNotice(it, error = true) } }
         notice?.let { item { ToolNotice(it) } }
         parsed?.let { result ->
@@ -134,19 +168,21 @@ internal fun VideoParseContent() {
                                         onClick = { selected = format.id; menu = false }) }
                                 }
                             }
-                            if (result.provider.startsWith("yt-dlp")) {
+                            if (result.formats.any { it.engineRequired }) {
                                 Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(audio, { audio = it }); Text("只提取音频（MP3）", Modifier.weight(1f)) }
                                 Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(subtitles, { subtitles = it }); Text("同时保存来源提供的中英文字幕", Modifier.weight(1f)) }
                             }
+                            val chosenFormat = result.formats.firstOrNull { it.id == selected } ?: result.preview ?: result.formats.last()
+                            val standardRequired = !app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE && VideoDownloadRules.needsEngine(chosenFormat)
+                            if (standardRequired) ToolNotice("此格式为 HLS/DASH、分轨或引擎格式，需要标准版 Python/FFmpeg；精简版可下载普通单文件媒体。")
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(enabled = !downloading.busy, onClick = {
+                                Button(enabled = !downloading.busy && !standardRequired, onClick = {
                                     val format = result.formats.firstOrNull { it.id == selected } ?: result.preview ?: result.formats.last()
-                                    val upstream = result.provider.startsWith("yt-dlp") || format.id.startsWith("yt:")
-                                    val id = format.id.removePrefix("yt:")
+                                    val upstream = format.engineRequired
+                                    val id = format.id.replace(Regex("^b[0-9]+:"), "").removePrefix("yt:")
                                     val selector = if (selected == "best") "bv*+ba/b" else if (format.hasVideo && !format.hasAudio) "$id+ba/b" else id
-                                    val hls = URI(format.url).path.endsWith(".m3u8", true) || format.extension == "m3u8"
                                     start(VideoDownloadSpec(if (upstream) result.pageUrl else format.url, result.title,
-                                        if (upstream) selector else "best", !upstream && !hls, format.extension,
+                                        if (upstream) selector else "best", !VideoDownloadRules.needsEngine(format), format.extension,
                                         format.headers.ifEmpty { result.headers }, audio && upstream, subtitles && upstream))
                                 }) { Icon(Icons.Outlined.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("下载") }
                                 if (result.preview != null) OutlinedButton(onClick = { playing = !playing }) { Text(if (playing) "关闭预览" else "播放预览") }
@@ -188,12 +224,13 @@ internal fun VideoParseContent() {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { saving = listOf(file.path, file.title, file.mime, file.bytes.toString()); exporter.launch(file.title) }) { Text("另存为") }
                         TextButton(onClick = { try { VideoDownloads.share(context, file) } catch (e: Exception) { error = e.message } }) { Text("分享") }
+                        TextButton(enabled = !downloading.busy, onClick = { deleting = file }) { Text("从应用删除") }
                     }
                 }
             }
         }
         item {
-            OutlinedButton(enabled = !busy && !downloading.busy, onClick = {
+            OutlinedButton(enabled = app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE && !busy && !downloading.busy, onClick = {
                 busy = true; error = null; notice = null
                 job = scope.launch {
                     try { notice = VideoParseEngine.selfTest(context) }
@@ -207,7 +244,7 @@ internal fun VideoParseContent() {
             Text("自检直接启动本机 Python / yt-dlp，不请求视频站点。失败时可到「我的 → 故障报告」查看具体阶段。",
                 Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(enabled = !busy && !downloading.busy, onClick = {
+            OutlinedButton(enabled = app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE && !busy && !downloading.busy, onClick = {
                 busy = true; error = null
                 job = scope.launch {
                     try { notice = VideoParseEngine.update(context) }

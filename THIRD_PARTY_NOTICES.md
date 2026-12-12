@@ -76,4 +76,10 @@ The independently authored Xingchen source retains its Apache-2.0 grant. The dis
 - PdfBox-Android `2.0.27.0`, Apache-2.0: https://github.com/TomRoush/PdfBox-Android. Bundles PDFBox/FontBox and CMap/font resources; upstream notices and individual resource licenses remain applicable. Its Bouncy Castle `1.72` dependencies retain their upstream licenses: https://www.bouncycastle.org/licence.html.
 - Google ML Kit bundled text recognition `16.0.1` and Chinese text recognition `16.0.1`: https://developers.google.com/ml-kit/terms. These proprietary SDK/model components are governed by Google's terms and are not represented as Apache-2.0 source. OCR image processing uses the bundled on-device models; app source remains rebuildable with replaceable dependencies.
 
+## Document helpers added in 0.6.0
+
+- CommonMark Java `0.24.0`, BSD-2-Clause, copyright Robin Stocker: [fixed source and license](https://github.com/commonmark/commonmark-java/tree/commonmark-parent-0.24.0). The complete license is bundled as `assets/licenses/commonmark-LICENSE.txt`. Markdown is parsed independently; raw HTML is escaped and previews omit network images.
+- AndroidX ExifInterface `1.4.1`, Apache-2.0: [AndroidX source](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/exifinterface/). Reads metadata from user-selected images; image reencoding remains platform-owned code.
+- Standard builds target one ABI by default. Optional lite builds exclude the wrapper's Python, QuickJS and FFmpeg native files; the wrapper's Java/Kotlin dependency remains GPL-3.0, and the combined APK license statement still applies. No dynamic native downloader has been added.
+
 No public content service is affiliated with or operated by Xingchen. A service returning an item does not grant a separate content license. The application does not embed login cookies, paid access keys, the reference APK's private cryptographic material, or a proxy for bypassing source authentication. The original reference application's name and assets are not redistributed.

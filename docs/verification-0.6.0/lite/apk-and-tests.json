@@ -1,0 +1,33 @@
+{
+  "apk_sha256": "4d80a7eee51cee375a3b8791489af56c4943d541c79c110a76016e2084495cc9",
+  "apk_bytes": 20119890,
+  "native": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 9952,
+      "compressed_bytes": 4242
+    },
+    {
+      "name": "lib/arm64-v8a/libmlkit_google_ocr_pipeline.so",
+      "type": "ELF PT_LOAD 0x4000, 0x4000, 0x4000",
+      "zip_method": 8,
+      "bytes": 11064544,
+      "compressed_bytes": 4405669
+    }
+  ],
+  "totals": {
+    "tests": 557,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 56,
+    "hints": 3
+  },
+  "build_result": "BUILD SUCCESSFUL in 6m 27s; 81 actionable tasks: 39 executed, 42 up-to-date",
+  "inputs": 168
+}

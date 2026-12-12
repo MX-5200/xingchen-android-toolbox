@@ -133,6 +133,7 @@ object LocalMediaEngine {
     private data class Runtime(val binary: File, val libraries: File)
 
     private suspend fun runtime(context: Context): Runtime {
+        require(app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE) { "精简版不含 FFmpeg 转码组件，请安装标准版使用本地影音处理；音频无损提取仍可使用。" }
         currentCoroutineContext().ensureActive()
         runInterruptible(Dispatchers.IO) { FFmpeg.init(context.applicationContext) }
         currentCoroutineContext().ensureActive()

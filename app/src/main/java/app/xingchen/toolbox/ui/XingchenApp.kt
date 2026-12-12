@@ -191,6 +191,9 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
         var pendingCrashReport by remember { mutableStateOf<String?>(null) }
         var historyCrashReport by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
+            withContext(Dispatchers.IO) {
+                runCatching { app.xingchen.toolbox.features.AppStorageManager.trimOldTasks(context) }
+            }
             pendingCrashReport = withContext(Dispatchers.IO) {
                 runCatching { app.xingchen.toolbox.features.CrashReportStore.pending(context) }.getOrNull()
             }
@@ -294,6 +297,7 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
                                 onThemeClick = { showThemeDialog = true },
                                 onPrivacy = { showPrivacyDialog = true },
                                 onLicense = { showLicenseDialog = true },
+                                onStorage = { openTool("storage_manager") },
                                  onCrashReports = {
                                      scope.launch {
                                          historyCrashReport = withContext(Dispatchers.IO) {
@@ -452,7 +456,8 @@ private fun HomeScreen(
     val daily = remember { listOf("notes", "todo", "habit_tracker", "timetable", "ledger", "draw_lots").mapNotNull(ToolCatalog::find) }
     val media = remember { listOf("image_compress", "qr_code", "image_stitch", "image_watermark", "pdf_images", "pdf_viewer").mapNotNull(ToolCatalog::find) }
     val entertainment = remember { listOf("video_parse", "online_novel", "video_search", "online_music").mapNotNull(ToolCatalog::find) }
-    val utilities = remember { listOf("temp_mail", "file_hash", "audio_extract", "stopwatch").mapNotNull(ToolCatalog::find) }
+    val utilities = remember { listOf("temp_mail", "file_hash", "compass", "screen_ruler").mapNotNull(ToolCatalog::find) }
+    val fresh = remember { listOf("markdown_editor", "pdf_text", "image_metadata", "storage_manager").mapNotNull(ToolCatalog::find) }
     val density = LocalDensity.current
     val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
     val columns = if (windowWidth < 330.dp || density.fontScale > 1.4f) 1 else 2
@@ -480,12 +485,16 @@ private fun HomeScreen(
             }
         }
         if (search.isNotBlank()) {
-            item { SectionHeader("搜索结果", "${matches.size} 项") }
-            if (matches.isEmpty()) item { Text("没有找到相关工具，换个关键词试试", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) }
+            item { SectionHeader("搜索结果", if (matches.isEmpty()) "换个说法" else "${matches.size} 项") }
+            if (matches.isEmpty()) item { EmptySearchCard(search, onBrowse) }
             items(matches, key = { "search_${it.id}" }) { tool -> ToolListRow(tool, tool.id in favoriteIds, onOpenTool, onFavorite) }
         } else {
             item { SectionHeader("影音与阅读", "搜索 · 阅读 · 播放 · 保存") }
             items(entertainment.chunked(columns), key = { "entertainment_${it.first().id}" }) { row ->
+                FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
+            }
+            item { SectionHeader("这次的新工具", "写作 · 文档 · 图片隐私 · 空间") }
+            items(fresh.chunked(columns), key = { "fresh_${it.first().id}" }) { row ->
                 FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
             }
             item { SectionHeader("最近使用", if (recent.isEmpty()) "还没有记录" else "按时间排序") }
@@ -498,7 +507,7 @@ private fun HomeScreen(
             items(daily.chunked(columns), key = { "daily_${it.first().id}" }) { row ->
                 FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
             }
-            item { SectionHeader("随手工具", "邮箱 · 校验 · 音频 · 秒表") }
+            item { SectionHeader("随手工具", "邮箱 · 校验 · 指南针 · 直尺") }
             items(utilities.chunked(columns), key = { "utilities_${it.first().id}" }) { row ->
                 FeaturedToolRow(row, favoriteIds, onOpenTool, onFavorite)
             }
@@ -598,6 +607,7 @@ private fun MineScreen(
     onThemeClick: () -> Unit,
     onPrivacy: () -> Unit,
     onLicense: () -> Unit,
+    onStorage: () -> Unit,
     onCrashReports: () -> Unit
 ) {
     val glassEnabled = uiStyle.usesGlass
@@ -670,6 +680,8 @@ private fun MineScreen(
         }
         item {
             SettingsCard(Modifier.padding(horizontal = 20.dp)) {
+                SettingsRow(Icons.Outlined.Settings, "储存空间", "查看占用、清理阅读缓存与旧临时结果", onClick = onStorage)
+                HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
                 SettingsRow(Icons.Outlined.Shield, "数据与隐私", "本机处理与联网来源说明", onClick = onPrivacy)
                 HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
                 SettingsRow(Icons.Outlined.Info, "开源许可", "Backdrop 与第三方声明", onClick = onLicense)
@@ -780,6 +792,17 @@ private fun SectionHeader(title: String, trailing: String) {
 @Composable
 private fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: String) {
     OutlinedTextField(value, onValueChange, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(placeholder) }, leadingIcon = { Icon(Icons.Outlined.Search, "搜索") }, trailingIcon = if (value.isNotEmpty()) ({ IconButton(onClick = { onValueChange("") }) { Icon(Icons.Outlined.Close, "清除") } }) else null, shape = RoundedCornerShape(18.dp))
+}
+
+@Composable
+private fun EmptySearchCard(query: String, onBrowse: (String) -> Unit) {
+    GlassCard(Modifier.fillMaxWidth().padding(horizontal = 20.dp), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("没有找到“$query”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("试试工具名称、分类或更短的关键词。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = { onBrowse("全部") }) { Text("查看全部工具") }
+        }
+    }
 }
 
 @Composable
@@ -1122,7 +1145,7 @@ private fun InfoDialog(title: String, body: String, onDismiss: () -> Unit) {
 private fun rememberLicenseText(): String {
     val context = LocalContext.current
     return remember { runCatching {
-        listOf("Backdrop-LICENSE.txt", "NOTICE.txt", "GPL-3.0.txt", "jsoup-LICENSE").joinToString("\n\n────────\n\n") { name ->
+        listOf("Backdrop-LICENSE.txt", "NOTICE.txt", "GPL-3.0.txt", "jsoup-LICENSE", "commonmark-LICENSE.txt").joinToString("\n\n────────\n\n") { name ->
             "$name\n\n" + context.assets.open("licenses/$name").bufferedReader().use { it.readText() }
         }
     }.getOrElse { "部分许可文件暂未找到，请查看源码中的第三方声明。" } }

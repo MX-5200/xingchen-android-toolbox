@@ -38,6 +38,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 internal fun LocalMediaContent() {
+    if (!app.xingchen.toolbox.BuildConfig.BUNDLED_MEDIA_ENGINE) {
+        Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ToolHero("本机影音工作台", "视频裁剪、压缩与格式转换需要标准版中的 FFmpeg 组件。", Icons.Outlined.Movie, "精简版")
+            ToolNotice("当前安装的是精简版。请安装标准版使用影音转码；视频提取 AAC 音频、内置播放、公开页和 API 解析、普通直链下载仍可在对应工具中使用。")
+        }
+        return
+    }
     val context = LocalContext.current
     val task = rememberUtilityTask()
     val progressState = remember { MutableStateFlow<LocalMediaProgress?>(null) }

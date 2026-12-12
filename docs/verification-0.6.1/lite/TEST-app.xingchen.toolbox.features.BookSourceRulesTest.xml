@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.BookSourceRulesTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:29.822Z" hostname="localhost" time="0.605">
+  <properties/>
+  <testcase name="readingCssChainsAndKnownAttributesWorkButRegexAndRecursivePseudosDoNot" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.172"/>
+  <testcase name="urlTemplatesEncodeKeywordAsDataAndCannotExpandExpressionsOrMoveAuthority" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.075"/>
+  <testcase name="htmlSearchPreservesMetadataResolvesLinksAndHasStableRoundTrippableBookIds" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.037"/>
+  <testcase name="postBodiesAndInlineRequestOptionsAreNeverAccepted" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.013"/>
+  <testcase name="jsonBodyIsRenderedAsTextWithoutRunningEmbeddedHtmlScripts" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.012"/>
+  <testcase name="onlyPublicHttpDomainLinksAreResolvedAndContentsStayWithinOrigin" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.002"/>
+  <testcase name="rejectsMalformedStrictJsonDuplicateKeysAndTrailingCode" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.003"/>
+  <testcase name="generatedIdsRemainStableAcrossMetadataAndEntryOrderChanges" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.024"/>
+  <testcase name="incompleteAndInvalidSourcesDoNotOverwriteBuiltInIds" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.005"/>
+  <testcase name="unparseableOrCrossOriginRowsAreNotReportedAsSuccessfulBookResults" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.008"/>
+  <testcase name="privateOrExecutableSourcesHaveExplicitDisabledClassificationWithoutPayloadExport" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.005"/>
+  <testcase name="jsonPathSupportsBoundedRecursiveFieldAndQuotedKeysWithoutEvaluation" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.007"/>
+  <testcase name="explicitJsonNextPageFalseRemainsFalse" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.004"/>
+  <testcase name="importsSupportedShapesWithoutActivatingOrChangingStableSourceId" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.024"/>
+  <testcase name="normalizedConfigurationRoundTripsOnlySupportedFieldsAndOriginalId" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.012"/>
+  <testcase name="templateJsonFieldsAreEncodedAndInformationFromOtherSourcesIsRejected" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.021"/>
+  <testcase name="fallbacksAndMergesAreBoundedAndDoNotMaskUnsafeAlternativeRules" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.003"/>
+  <testcase name="importByteCountArrayCountAndNestingAreBoundedBeforeObjectParsing" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.024"/>
+  <testcase name="jsonSearchInfoAndCatalogUseOnlyFieldIndexAndWildcardRules" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.008"/>
+  <testcase name="everyRegexReplacementSyntaxAndComplexStageIsClassifiedUnsupported" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.011"/>
+  <testcase name="normalizedRulesRoundTripThroughSourceCodecDisabledAndBoundToTheirMetadata" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.049"/>
+  <testcase name="responseSizeNestingAndSearchCardinalityHaveExplicitLimits" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.041"/>
+  <testcase name="htmlDetailsAndCatalogRetainOrderMarkEmptyVipIconsAndRemoveDuplicateChapters" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.011"/>
+  <testcase name="bodyRetainsParagraphBreaksRemovesMarkupAndRejectsLoginOrMissingText" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.02"/>
+  <testcase name="pagePlaceholderDoesNotPretendToProveAnotherResultsPageExists" classname="app.xingchen.toolbox.features.BookSourceRulesTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.ContentCodecTest" tests="46" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:50:11.102Z" hostname="localhost" time="0.156">
+  <properties/>
+  <testcase name="sourceErrorsDoNotBecomeEmptySuccessfulVideoPages" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.01"/>
+  <testcase name="mediaDetectionUsesPathAndPreservesQueries" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.002"/>
+  <testcase name="unstructuredTxtIsSplitIntoBoundedReadableSections" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.012"/>
+  <testcase name="onlineSongFavouritesDoNotNeedResolvedAudioUrls" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.002"/>
+  <testcase name="vodPageParsesRealProtocolFieldsAndSkipsInvalidEntries" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.078"/>
+  <testcase name="maccmsChannelAndEpisodeSeparatorsRemainAligned" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="digestIsStableAndSafeForPrivateFilenames" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.002"/>
+  <testcase name="englishRomanChapterTitlesAreRecognised" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.003"/>
+  <testcase name="unknownBookSourcesAreRejected" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.008"/>
+  <testcase name="localSongRoundTripRetainsDocumentPermissionUri" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="paragraphsStayBoundedAndRemoveEmptyLines" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="chineseChaptersPreservePrefaceAndText" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="malformedEpisodeUrlsAndHtmlParsersAreNotPlayable" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="neteaseAlternativeArAlFieldsAreSupported" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="equivalentArabicAndChineseNumbersDoNotCreateDuplicateChapters" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="utf16BigEndianIsDecoded" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="laterExplicitTitleWinsOverEarlierAmbiguousBodyReference" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="neteasePublicAudioAddressUsesHttps" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="emptyVodPageIsValidAndTerminatesPagination" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="blankBodyIsRejected" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="upstreamKuwoQuotedObjectFormatIsParsedWithoutEvaluation" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="differentHeadingUnitsAndNewVolumesAllowNumberingRestarts" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="httpAndHttpsUrlsAreAccepted" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="qqChapterDoesNotMixRecommendationsIntoBody" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.008"/>
+  <testcase name="noSpaceChineseHeadingsRemainSupported" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="qqCatalogUsesCompleteDirectoryDeduplicatesAndSorts" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.003"/>
+  <testcase name="utf8AndBomAreDecoded" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="musicSearchServiceErrorsAreExplicit" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="gb18030IsDecoded" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="duplicateChapterNumberInBodyRetainsAllText" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="gutenbergSearchUsesBookLinksAndActualMetadata" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.003"/>
+  <testcase name="localSongCannotReopenArbitraryFilesystemPaths" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="nonAsciiPathsAreEncoded" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="unavailableSongsAreNotReplacedWithSampleAudio" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="repeatedEnglishPageHeadersIgnoreCaseAndKeepTheirText" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="executableAndLocalUrlsAreRejected" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="urlCredentialsAndControlCharactersAreRejected" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="bookRoundTripRetainsIdentifiersAndMetadata" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="emptyNeteaseSearchIsValid" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="missingEpisodeLabelsGetReadableNumbers" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="qqErrorAndPaywallPagesAreNotReportedAsReadable" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="qqSearchUsesTitleAndIntroInsteadOfWholeCardText" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.006"/>
+  <testcase name="binaryAndEmptyTxtAreRejected" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="neteaseSearchRetainsLongIdsArtistAlbumAndPagination" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.0"/>
+  <testcase name="utf16LittleEndianIsDecoded" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <testcase name="optionalCoverFailureDoesNotInvalidateBook" classname="app.xingchen.toolbox.features.ContentCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

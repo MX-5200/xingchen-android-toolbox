@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.LedgerCodecTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:27:41.832Z" hostname="localhost" time="0.41">
+  <properties/>
+  <testcase name="duplicateIdsAreRejectedRatherThanLosingAnEntry" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.003"/>
+  <testcase name="rejectsMalformedRootsTrailingDataAndWrongEntryArrayTypes" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="normalizesSingleLineUnicodeCategoriesAndOptionalNotesAtInclusiveLimits" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="validatesCanonicalEntryTextKindsIdsAmountsAndSupportedYears" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.002"/>
+  <testcase name="largestAllowedAggregateAmountsStayExactInLongTotalsAndBalance" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.017"/>
+  <testcase name="savingAppendsNewIdsAndReplacesExistingIdsWithoutReorderingOrMutatingState" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="datesUseAnExactIsoSpellingAndActualCalendarDays" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="rejectsZeroSignsExponentsGroupingFractionsAndOverflowWithoutRounding" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="deletingPreservesOtherRecordsAndRejectsAnUnknownId" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="categoryTotalsSeparateKindsAndExactNamesThenSortByAmountAndCategory" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="jsonVersionAndAmountRequireExactIntOrLongTypes" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="formatsPositiveNegativeAndExtremeLongValuesWithExactlyTwoDecimalPlaces" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="monthlyEntriesFilterByYearAndMonthAndSortStablyByDescendingDate" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="parsesCentsExactlyWithWhitespaceLeadingZerosAndAtTheMaximum" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="roundTripPreservesUnicodeNotesEntryOrderAndExactLongCents" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="rejectsControlsAndUnicodeSeparatorsBeforeTrimmingText" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.001"/>
+  <testcase name="upsertsAtTheCountLimitAreAllowedButNewIdsRequireSpace" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.037"/>
+  <testcase name="summaryKeepsRefundIncomeSeparateAndProducesANegativeBalanceWithoutNegativeEntries" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="encodedUtf8BoundIsEnforcedForValidEntriesBelowTheCharacterAndCountBounds" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.156"/>
+  <testcase name="rejectsMissingUnknownAndWrongTypedEntryFields" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.003"/>
+  <testcase name="categoryQueriesRejectUnknownKindsEvenWhenNoEntriesMatch" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.0"/>
+  <testcase name="entryCountLimitIsInclusiveForStorageAndRejectsTheNextRecord" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.077"/>
+  <testcase name="decodeUtf8ByteLimitIsInclusiveAndCountsMultibyteText" classname="app.xingchen.toolbox.features.LedgerCodecTest" time="0.105"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

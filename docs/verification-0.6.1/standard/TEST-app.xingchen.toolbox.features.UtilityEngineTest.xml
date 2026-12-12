@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.UtilityEngineTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:27:42.858Z" hostname="localhost" time="0.367">
+  <properties/>
+  <testcase name="digestRejectsNegativeProviderSize" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.014"/>
+  <testcase name="scanRejectsDecompressionBombDimensionsAndUnsafeBudget" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="audioTimesRejectMissingNegativeAndBackwardsSamples" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.001"/>
+  <testcase name="wifiWpaPasswordBoundsAndRawPskAreValidated" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.004"/>
+  <testcase name="emptyFileHasRealDigestsRatherThanAnError" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.001"/>
+  <testcase name="scanDimensionsNeverUpscaleAndBoundBothEdgeAndPixelBudget" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="wifiDoesNotTrimMeaningfulNetworkNameSpaces" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.021"/>
+  <testcase name="audioTimesNormalizeTheFirstSampleAndPermitEqualTimestamps" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="wifiSsidUsesUtf8OctetsAndRejectsControls" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="audioSupportExplicitlyRejectsNonAacCodecs" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.001"/>
+  <testcase name="scanHandlesThinImagesWithoutZeroSizedDecodedEdges" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.001"/>
+  <testcase name="digestPropagatesReadErrorsInsteadOfReturningPartialHashes" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.001"/>
+  <testcase name="qrUtf8ByteLimitIsNotACharacterCount" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.092"/>
+  <testcase name="wifiOpenNetworkNeverLeaksOldPassword" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="digestCancellationStopsBeforeReadingTheWholeInput" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.018"/>
+  <testcase name="wifiEscapesEveryReservedCharacterAndRoundTripsWithStandardParser" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.071"/>
+  <testcase name="qrRoundTripsChineseEmojiAndUrl" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.029"/>
+  <testcase name="hashComparisonInfersEveryAlgorithmAndIgnoresCaseAndWhitespace" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.002"/>
+  <testcase name="qrPreservesLeadingTrailingAndInternalWhitespace" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.015"/>
+  <testcase name="wifiWepAsciiAndHexKeysAreAcceptedButInvalidLengthsAreNot" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.001"/>
+  <testcase name="qrRejectsEmptyInvisibleNullAndUnsafeDimensions" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.004"/>
+  <testcase name="hashComparisonDistinguishesEmptyMalformedAndValidMismatches" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="threeDigestsMatchPublishedAbcVectors" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="digestToleratesAZeroLengthReadWithoutDroppingTheNextByte" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.0"/>
+  <testcase name="digestReadsOnlyOnceWithBoundedBufferAndReportsActualBytes" classname="app.xingchen.toolbox.features.UtilityEngineTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

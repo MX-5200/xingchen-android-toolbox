@@ -38,6 +38,12 @@ object NativeToolCatalog {
         page("stopwatch", "秒表", "开始、暂停、分圈和复制圈速，切后台继续计时", ToolCategory.OFFICE),
         page("scoreboard", "计分板", "自定义双方名称、加减分、撤销和新一局", ToolCategory.OFFICE),
         page("spirit_level", "水平仪", "实时横纵倾角、气泡水平与当前平面校准", ToolCategory.DEVICE),
+        page("storage_manager", "储存空间", "占用分类、阅读缓存与临时结果清理，保留个人内容", ToolCategory.DEVICE),
+        page("markdown_editor", "Markdown 编辑器", "离线编辑、格式预览、导入并导出 Markdown 与 HTML", ToolCategory.OFFICE),
+        page("pdf_text", "PDF 文字提取", "按页提取 PDF 文字层，复制或导出 TXT", ToolCategory.OFFICE),
+        page("image_metadata", "图片信息与隐私", "查看尺寸、格式和 EXIF，以新副本移除元数据", ToolCategory.IMAGE),
+        page("compass", "指南针", "磁北方位、方向锁定和传感器校准提示", ToolCategory.DEVICE),
+        page("screen_ruler", "屏幕直尺", "厘米刻度、双游标与实体尺校准", ToolCategory.DEVICE),
         page("device_info", "设备信息", "查看系统、屏幕、内存、存储、电池和传感器", ToolCategory.DEVICE)
     )
 }

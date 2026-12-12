@@ -17,6 +17,7 @@ internal object ContentSourceCodec {
     const val MAX_ENABLED = 12
     const val MAX_IMPORT_BYTES = 256 * 1024
     val customProtocols = setOf(ContentProtocol.MACCMS, ContentProtocol.OPDS, ContentProtocol.JSON_BOOKS, ContentProtocol.AUDIO_RSS)
+    fun isRuleSource(source: ContentSource) = source.protocol == ContentProtocol.BOOK_SOURCE_RULES
     fun isCustomId(value: String) = value.matches(Regex("user-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))
     fun custom(name: String, url: String, protocol: ContentProtocol, description: String = "", id: String = "user-${UUID.randomUUID()}"): ContentSource {
         require(protocol in customProtocols) { "自定义来源仅支持 MacCMS、OPDS TXT、JSON TXT 书目和音频 RSS" }
@@ -36,8 +37,13 @@ internal object ContentSourceCodec {
         .replace("{searchTerms}", URLEncoder.encode(query, "UTF-8").replace("+", "%20"))
         .replace("{page}", page.toString()))
     fun json(source: ContentSource): JSONObject = JSONObject().put("id", source.id).put("name", source.name)
-        .put("url", source.url).put("protocol", source.protocol.name).put("description", source.description).put("enabled", source.enabled)
-    fun parseImport(raw: String): List<ContentSource> {
+        .put("url", source.url).put("protocol", source.protocol.name).put("description", source.description).put("enabled", source.enabled).apply {
+            if (source.protocol == ContentProtocol.BOOK_SOURCE_RULES) put("ruleJson", source.ruleJson)
+        }
+    fun parseImport(raw: String): List<ContentSource> = parse(raw, restoreStoredState = false)
+    fun parseStored(raw: String): List<ContentSource> = parse(raw, restoreStoredState = true)
+
+    private fun parse(raw: String, restoreStoredState: Boolean): List<ContentSource> {
         require(raw.toByteArray(Charsets.UTF_8).size <= MAX_IMPORT_BYTES) { "来源配置最大支持 256 KiB" }
         val clean = raw.removePrefix("\uFEFF").trim()
         require(clean.isNotEmpty()) { "来源配置为空" }
@@ -56,16 +62,33 @@ internal object ContentSourceCodec {
             try {
                 val item = list.getJSONObject(index)
                 val protocol = runCatching { ContentProtocol.valueOf(item.getString("protocol").uppercase()) }.getOrNull()
-                    ?: error("protocol 无效；支持 MACCMS / OPDS / JSON_BOOKS / AUDIO_RSS")
-                custom(item.getString("name"), item.getString("url"), protocol, item.optString("description").takeUnless { item.isNull("description") }.orEmpty(),
-                    item.optString("id").takeUnless { item.isNull("id") }.orEmpty().ifBlank { "user-${UUID.randomUUID()}" }).copy(enabled = item.optBoolean("enabled", true))
-            } catch (failure: Exception) { error("第 ${index + 1} 个来源：${failure.message ?: "缺少 name、url 或 protocol"}") }
+                    ?: error("protocol 无效；支持 MACCMS / OPDS / JSON_BOOKS / AUDIO_RSS / BOOK_SOURCE_RULES")
+                if (protocol == ContentProtocol.BOOK_SOURCE_RULES) {
+                    val normalized = item.optString("ruleJson").takeIf { it.isNotBlank() }
+                        ?: error("声明式书源缺少规范化规则")
+                    val imported = BookSourceRules.parseImport(normalized).single()
+                    val rules = imported.rules ?: error(imported.source.supportReason.ifBlank { "书源规则不兼容" })
+                    require(item.optString("id") == imported.source.id && item.optString("name") == imported.source.name &&
+                        item.optString("url") == imported.source.url && item.optString("description") == imported.source.description) {
+                        "声明式书源的外层元数据与规范化规则不一致"
+                    }
+                    imported.source.copy(enabled = restoreStoredState && item.optBoolean("enabled", false), ruleJson = imported.normalizedJson)
+                } else {
+                    custom(item.getString("name"), item.getString("url"), protocol, item.optString("description").takeUnless { item.isNull("description") }.orEmpty(),
+                        item.optString("id").takeUnless { item.isNull("id") }.orEmpty().ifBlank { "user-${UUID.randomUUID()}" }).copy(enabled = item.optBoolean("enabled", true))
+                }
+            } catch (failure: Exception) { throw IllegalArgumentException("第 ${index + 1} 个来源：${failure.message ?: "缺少 name、url 或 protocol"}", failure) }
         }
         require(result.distinctBy { it.id }.size == result.size) { "导入配置中有重复 ID" }
         require(result.distinctBy(::identity).size == result.size) { "导入配置中有重复协议和地址" }
         return result
     }
-    fun identity(source: ContentSource) = "${source.protocol}:${source.url.trimEnd('/')}"
+    fun identity(source: ContentSource): String {
+        val base = "${source.protocol}:${source.url.trimEnd('/')}"
+        if (source.protocol != ContentProtocol.BOOK_SOURCE_RULES || source.ruleJson.isBlank()) return base
+        val search = runCatching { BookSourceRules.parseStored(source.ruleJson).searchUrl }.getOrDefault("")
+        return "$base\n$search"
+    }
     private fun exportJson(sources: List<ContentSource>): String = JSONObject().put("version", 1).put("sources", JSONArray().apply {
         sources.filterNot { it.builtIn }.forEach { put(json(it)) }
     }).toString(2)
@@ -78,7 +101,15 @@ internal object ContentSourceCodec {
         require(sources.count { !it.builtIn } <= MAX_SOURCES) { "自定义来源最多保留 50 个" }
         require(sources.distinctBy { it.id }.size == sources.size) { "来源 ID 重复" }
         require(sources.distinctBy(::identity).size == sources.size) { "来源协议和地址重复" }
-        sources.filterNot { it.builtIn }.forEach { custom(it.name, it.url, it.protocol, it.description, it.id) }
+        sources.filterNot { it.builtIn }.forEach { source ->
+            if (source.protocol == ContentProtocol.BOOK_SOURCE_RULES) {
+                require(isCustomId(source.id) && source.ruleJson.isNotBlank()) { "声明式书源配置无效" }
+                val rules = BookSourceRules.parseStored(source.ruleJson)
+                require(rules.sourceId == source.id && rules.baseUrl == source.url) { "声明式书源 ID 或地址不一致" }
+                require(source.canEnable) { "不兼容书源不能保存为启用状态" }
+            } else custom(source.name, source.url, source.protocol, source.description, source.id)
+            require(!source.enabled || source.canEnable) { "不兼容来源不能启用" }
+        }
         ContentKind.entries.forEach { kind -> require(sources.count { it.kind == kind && it.enabled } <= MAX_ENABLED) { "${kind.label}最多同时启用 $MAX_ENABLED 个，请先禁用部分来源" } }
         // Bound the accumulated, escaped export, not only each import. A successful write must be readable again.
         require(exportJson(sources).toByteArray(Charsets.UTF_8).size <= MAX_IMPORT_BYTES) { "全部自定义配置导出后超过 256 KiB，请缩短地址/说明或移除部分来源；本次未保存" }
@@ -92,7 +123,7 @@ internal class ContentSourceStore private constructor(context: Context) {
         val disabled = preferences.getStringSet("disabled", emptySet()).orEmpty()
         val custom = preferences.getString("custom", null)?.takeUnless { it.trim() == "[]" }?.let { raw ->
             // A corrupt config must not silently disappear and then be overwritten by a later edit.
-            ContentSourceCodec.parseImport(raw)
+            ContentSourceCodec.parseStored(raw)
         }.orEmpty()
         return ContentProviders.builtInSources.map { it.copy(enabled = it.id !in disabled && it.enabled) } + custom
     }
@@ -120,11 +151,19 @@ internal class ContentSourceStore private constructor(context: Context) {
     @Synchronized fun import(raw: String): Int {
         val imported = ContentSourceCodec.parseImport(raw)
         val current = all()
-        imported.forEach { source ->
-            require(current.none { it.id == source.id || ContentSourceCodec.identity(it) == ContentSourceCodec.identity(source) }) { "「${source.name}」与已有来源重复；本次未导入任何来源" }
+        val additions = imported.filter { source ->
+            val byId = current.firstOrNull { it.id == source.id }
+            val byAddress = current.firstOrNull { ContentSourceCodec.identity(it) == ContentSourceCodec.identity(source) }
+            if (byId == null && byAddress == null) true else {
+                require(byId != null && byAddress?.id == byId.id && byId.name == source.name && byId.url == source.url &&
+                    byId.protocol == source.protocol && byId.description == source.description && byId.ruleJson == source.ruleJson) {
+                    "「${source.name}」与已有来源 ID 或地址冲突；本次未导入任何来源"
+                }
+                false
+            }
         }
-        persist(current + imported)
-        return imported.size
+        persist(current + additions)
+        return additions.size
     }
     @Synchronized fun remove(id: String) {
         val current = all()

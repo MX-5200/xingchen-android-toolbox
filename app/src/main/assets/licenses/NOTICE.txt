@@ -28,4 +28,6 @@ https://github.com/zxing/zxing
 
 Preview 0.5.0 adds PdfBox-Android 2.0.27.0 (Apache-2.0, https://github.com/TomRoush/PdfBox-Android) and Google ML Kit bundled Latin text recognition 16.0.1 / Chinese text recognition 16.0.1 (Google ML Kit terms, https://developers.google.com/ml-kit/terms). ML Kit is a proprietary component; it is not described as Apache-licensed. Its bundled models perform OCR on the device. PDFBox includes its upstream font/CMap resources and dependency notices.
 
+Preview 0.6.0 adds CommonMark Java 0.24.0 (BSD-2-Clause, copyright Robin Stocker; complete license: commonmark-LICENSE.txt; https://github.com/commonmark/commonmark-java/tree/commonmark-parent-0.24.0) and AndroidX ExifInterface 1.4.1 (Apache-2.0, https://android.googlesource.com/platform/frameworks/support/+/androidx-main/exifinterface/). Optional lite builds omit Python/QuickJS/FFmpeg native files but retain the wrapper dependency and combined APK's GPL terms. Content source adapters and UI are independently authored; no remote source scripts are executed.
+
 The bundled Python runtime, FFmpeg, yt-dlp and their dependencies retain their individual upstream copyrights and licenses. Online providers are external services; their public APIs do not imply affiliation or grant rights to their content.

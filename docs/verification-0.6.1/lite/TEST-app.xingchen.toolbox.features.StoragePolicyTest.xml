@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.StoragePolicyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:33.522Z" hostname="localhost" time="0.013">
+  <properties/>
+  <testcase name="scansNeverFollowSymbolicLinksOrEscapeCacheRoot" classname="app.xingchen.toolbox.features.StoragePolicyTest" time="0.01"/>
+  <testcase name="timestampsFromFutureOrUnknownNeverGetCleaned" classname="app.xingchen.toolbox.features.StoragePolicyTest" time="0.002"/>
+  <testcase name="onlyKnownCacheRootsAreEligibleAndRecentWorkIsRetained" classname="app.xingchen.toolbox.features.StoragePolicyTest" time="0.0"/>
+  <testcase name="actualArchiveAndBatchStagingDirectoriesUseTaskRetention" classname="app.xingchen.toolbox.features.StoragePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

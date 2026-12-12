@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Save reproducible checks for a completed local Preview build (Python stdlib)."""
+import argparse
 import hashlib
 import json
 import re
@@ -12,9 +13,21 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APK = ROOT / "app/build/outputs/apk/preview/app-preview.apk"
-OUTPUT = ROOT / "docs/verification-0.5.0"
-LOG = ROOT / "app/build/xingchen-0.5.0-final.log"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--lite", action="store_true")
+parser.add_argument("--version", default="0.6.1")
+parser.add_argument("--version-code", type=int, default=8)
+parser.add_argument("--min-tests", type=int, default=585)
+parser.add_argument("--abi", default="arm64-v8a")
+parser.add_argument("--apk", type=Path, default=ROOT / "app/build/outputs/apk/preview/app-preview.apk")
+parser.add_argument("--log", type=Path)
+parser.add_argument("--output", type=Path)
+options = parser.parse_args()
+APK = options.apk.resolve()
+kind = "lite" if options.lite else "standard"
+OUTPUT = options.output or ROOT / f"docs/verification-{options.version}/{kind}"
+LOG = options.log or ROOT / f"app/build/xingchen-{options.version}-{kind}-final.log"
+VERSION_NAME = f"{options.version}-preview" + ("-lite" if options.lite else "")
 
 
 def digest(path):
@@ -47,7 +60,7 @@ def main():
         })
         shutil.copyfile(source, OUTPUT / source.name)
     totals = {key: sum(suite[key] for suite in suites) for key in keys}
-    assert totals == dict(tests=527, failures=0, errors=0, skipped=0), totals
+    assert totals["tests"] >= options.min_tests and not any(totals[k] for k in ("failures", "errors", "skipped")), totals
     for source in ROOT.glob("app/build/reports/lint-results-preview.*"):
         if source.suffix in {".html", ".xml", ".sarif", ".txt"}:
             content = source.read_text().replace("file://" + str(ROOT) + "/", "").replace(str(ROOT) + "/", "")
@@ -56,7 +69,8 @@ def main():
     counts = Counter(issue.get("severity") for issue in issues)
     assert not counts["Error"] and not counts["Fatal"], counts
     summary = {
-        "command": "./scripts/build-local.sh :app:testDebugUnitTest :app:assemblePreview :app:lintPreview",
+        "command": "./scripts/build-local.sh " + ("-Pxingchen.lite=true " if options.lite else "") + ":app:testDebugUnitTest :app:assemblePreview :app:lintPreview",
+        "variant": kind, "abis": options.abi.split(","),
         "result": success.group() + "; " + tasks.group(),
         "totals": totals, "suites": suites,
         "lint": {"errors": counts["Error"] + counts["Fatal"], "warnings": counts["Warning"], "hints": counts["Hint"]},
@@ -68,8 +82,10 @@ def main():
     assert "909322de5c1e3f85546cd1ef8db4cee4cb72fc7b19612554b7a349e481f066a9" in signature
     save("apk-signature.txt", signature)
     badging = command("aapt", "dump", "badging", str(APK))
-    assert "name='app.xingchen.toolbox' versionCode='6' versionName='0.5.0-preview'" in badging
-    assert "sdkVersion:'33'" in badging and "native-code: 'arm64-v8a' 'x86_64'" in badging
+    assert f"name='app.xingchen.toolbox' versionCode='{options.version_code}' versionName='{VERSION_NAME}'" in badging
+    abis = options.abi.split(",")
+    native_line = next(line for line in badging.splitlines() if line.startswith("native-code:"))
+    assert "sdkVersion:'33'" in badging and set(re.findall(r"'([^']+)'", native_line)) == set(abis), badging
     save("apk-badging.txt", badging)
     manifest = command("aapt", "dump", "xmltree", str(APK), "AndroidManifest.xml")
     assert 'android:extractNativeLibs(0x010104ea)=(type 0x12)0xffffffff' in manifest
@@ -101,10 +117,16 @@ def main():
                     loads = [segment for segment in segments if segment[0] == 1]
                     assert loads and all(segment[7] >= 16384 and (segment[3] - segment[2]) % 16384 == 0 for segment in loads), item.filename
                     detail = "ELF PT_LOAD " + ", ".join(hex(segment[7]) for segment in loads)
-                native.append({"name": item.filename, "type": detail, "zip_method": item.compress_type})
-        assert len(native) == 16 and sum("ELF" in item["type"] for item in native) == 12
+                native.append({"name": item.filename, "type": detail, "zip_method": item.compress_type,
+                               "bytes": item.file_size, "compressed_bytes": item.compress_size})
+        required = {"libandroidx.graphics.path.so", "libmlkit_google_ocr_pipeline.so"}
+        runtime = {"libpython.so", "libpython.zip.so", "libqjs.so", "libffmpeg.so", "libffprobe.so", "libffmpeg.zip.so"}
+        expected = required if options.lite else required | runtime
+        assert {item["name"] for item in native} == {f"lib/{abi}/{name}" for abi in abis for name in expected}, native
+        assert sum("ELF" in item["type"] for item in native) == len(abis) * (2 if options.lite else 6)
         licenses = [name for name in archive.namelist() if name.startswith("assets/licenses/")]
         assert any(name.endswith("NOTICE.txt") for name in licenses), licenses
+        assert any(name.endswith("commonmark-LICENSE.txt") for name in licenses), licenses
         save("apk-payload.txt", "\n".join(dex + licenses + [item["name"] for item in native]) + "\n")
     save("zipalign.txt",
          "SDK zipalign is x86_64 and cannot run on this aarch64 host.\n"
@@ -120,7 +142,7 @@ def main():
     save("source-sha256.json", json.dumps({name: digest(ROOT / name) for name in inputs}, indent=2) + "\n")
     save("source-consistency.txt", f"{len(inputs)} source/config/test inputs recorded; none newer than final APK.\n")
     checksum = digest(APK)
-    save("apk-sha256.txt", checksum + "  app/build/outputs/apk/preview/app-preview.apk\n")
+    save("apk-sha256.txt", checksum + "  " + str(APK.relative_to(ROOT)) + "\n")
     save("apk-and-tests.json", json.dumps({
         "apk_sha256": checksum, "apk_bytes": APK.stat().st_size, "native": native,
         "totals": totals, "lint": summary["lint"], "build_result": summary["result"],

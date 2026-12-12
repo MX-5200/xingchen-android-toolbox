@@ -25,11 +25,13 @@ internal object ContentHttp {
     private val workers = Executors.newFixedThreadPool(4) { work -> Thread(work, "xingchen-content-http").apply { isDaemon = true } }
     const val USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
-    suspend fun get(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 6 * 1024 * 1024): ContentHttpResponse = suspendCancellableCoroutine { pending ->
+    suspend fun get(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 6 * 1024 * 1024,
+                    urlGuard: ((String) -> Unit)? = null): ContentHttpResponse = suspendCancellableCoroutine { pending ->
         val active = AtomicReference<HttpURLConnection?>()
         val worker = workers.submit {
             try {
                 var target = ContentCodec.webUrl(url)
+                urlGuard?.invoke(target)
                 var result: ContentHttpResponse? = null
                 for (hop in 0..5) {
                     if (!pending.isActive) return@submit
@@ -52,6 +54,7 @@ internal object ContentHttp {
                             require(hop < 5) { "来源重定向次数过多" }
                             val location = connection.getHeaderField("Location") ?: error("来源缺少跳转地址")
                             target = ContentCodec.webUrl(URL(URL(target), location).toString())
+                            urlGuard?.invoke(target)
                             continue
                         }
                         if (status !in 200..299) throw IOException("来源请求失败（HTTP $status），请重试或切换来源")
@@ -84,5 +87,6 @@ internal object ContentHttp {
         pending.invokeOnCancellation { active.getAndSet(null)?.disconnect(); worker.cancel(true) }
     }
 
-    suspend fun text(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 6 * 1024 * 1024): String = get(url, headers, maxBytes).text()
+    suspend fun text(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 6 * 1024 * 1024,
+                     urlGuard: ((String) -> Unit)? = null): String = get(url, headers, maxBytes, urlGuard).text()
 }

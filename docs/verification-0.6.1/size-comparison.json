@@ -1,0 +1,17 @@
+{
+  "size_unit": "decimal bytes; percentages relative to previous dual-ABI 0.5.0 APK",
+  "previous_0_5_0_dual_abi_bytes": 131132290,
+  "standard_bytes": 73980420,
+  "lite_bytes": 20165234,
+  "standard_reduction_percent": 43.58,
+  "lite_reduction_percent": 84.62,
+  "lite_vs_standard_reduction_percent": 72.74,
+  "standard_sha256": "6125dc8f56ec7c68b8fe2307de57af6ab660fe6eb0b866d0c9487313940316c6",
+  "lite_sha256": "f4b92aa85bd3d92b4b7077b348c572a21890bb01282f40c372ded16d9392ebd4",
+  "standard_tests": 585,
+  "lite_tests": 585,
+  "lint_errors": 0,
+  "lint_warnings": 56,
+  "lint_hints": 3,
+  "installed_size": "Not measured; APK + extracted native files + optional runtime + user data differs from logical APK size"
+}

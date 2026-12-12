@@ -17,12 +17,24 @@ internal enum class ContentProtocol(val label: String, val kind: ContentKind) {
     JSON_BOOKS("JSON · TXT 书目", ContentKind.BOOK), MACCMS("MacCMS JSON", ContentKind.VIDEO),
     BLENDER("Blender 开放电影", ContentKind.VIDEO), NETEASE("网易", ContentKind.MUSIC),
     KUWO("酷我", ContentKind.MUSIC), AUDIO_RSS("音频 RSS / Atom", ContentKind.MUSIC),
-    SOUNDHELIX("SoundHelix 示例音乐", ContentKind.MUSIC)
+    SOUNDHELIX("SoundHelix 示例音乐", ContentKind.MUSIC),
+    ITUNES_PREVIEW("iTunes 公开试听", ContentKind.MUSIC),
+    GUWEN_INDEX("古文岛公开古籍索引", ContentKind.BOOK),
+    BOOK_SOURCE_RULES("公开 HTML / JSON 书源规则", ContentKind.BOOK)
+}
+internal enum class ContentSourceSupport(val label: String) {
+    SUPPORTED("已适配"), NEEDS_SCRIPT("需要脚本"), NEEDS_LOGIN("需要登录"),
+    PRIVATE_CONFIGURATION("含私有配置"), UNSUPPORTED_RULES("规则不兼容"), INCOMPLETE("规则不完整")
 }
 internal data class ContentSource(
     val id: String, val name: String, val url: String, val description: String = "",
-    val protocol: ContentProtocol = ContentProtocol.MACCMS, val enabled: Boolean = true, val builtIn: Boolean = true
-) { val kind: ContentKind get() = protocol.kind }
+    val protocol: ContentProtocol = ContentProtocol.MACCMS, val enabled: Boolean = true, val builtIn: Boolean = true,
+    val support: ContentSourceSupport = ContentSourceSupport.SUPPORTED, val supportReason: String = "",
+    val defaultEnabled: Boolean = enabled, val ruleJson: String = ""
+) {
+    val kind: ContentKind get() = protocol.kind
+    val canEnable: Boolean get() = support == ContentSourceSupport.SUPPORTED
+}
 internal data class ContentSourceStatus(val source: String, val name: String, val count: Int = 0, val error: String = "")
 internal data class ContentSearchResult<T>(val page: ContentPage<T>, val statuses: List<ContentSourceStatus>)
 internal data class ContentBook(
@@ -106,7 +118,7 @@ internal object ContentCodec {
         val o = JSONObject(raw)
         return ContentBook(o.text("source", 64), o.text("id", 200), o.text("title", 240), o.text("author", 240),
             optionalWebUrl(o.text("cover", 8192)), o.text("description", 4000), optionalWebUrl(o.text("textUrl", 8192))).also {
-            require((it.source in setOf("qq", "gutenberg", "wikisource", "local") || ContentSourceCodec.isCustomId(it.source)) && it.id.isNotBlank() && it.title.isNotBlank()) { "书籍记录无效" }
+            require((it.source in setOf("qq", "gutenberg", "wikisource", "wikisource-en", "guwendao", "local") || ContentSourceCodec.isCustomId(it.source)) && it.id.isNotBlank() && it.title.isNotBlank()) { "书籍记录无效" }
         }
     }
     fun songJson(song: ContentSong): String = JSONObject().put("source", song.source).put("id", song.id).put("title", song.title)
@@ -116,7 +128,7 @@ internal object ContentCodec {
         val o = JSONObject(raw)
         return ContentSong(o.text("source", 64), o.text("id", 240), o.text("title", 240), o.text("artist", 240), o.text("album", 240),
             optionalWebUrl(o.text("cover", 8192)), o.optLong("duration").coerceAtLeast(0), o.text("uri", 8192)).also {
-            require((it.source in setOf("netease", "kuwo", "soundhelix", "nasa", "local") || ContentSourceCodec.isCustomId(it.source)) && it.id.isNotBlank() && it.title.isNotBlank()) { "音乐记录无效" }
+            require((it.source in setOf("netease", "kuwo", "soundhelix", "nasa", "itunes-preview", "local") || ContentSourceCodec.isCustomId(it.source)) && it.id.isNotBlank() && it.title.isNotBlank()) { "音乐记录无效" }
             if (it.source != "local" && it.uri.isNotBlank()) webUrl(it.uri)
             require(it.source != "local" || URI(it.uri).scheme == "content") { "本地音乐授权地址无效" }
         }

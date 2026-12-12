@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.VoyageBookSourceCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T01:38:34.462Z" hostname="localhost" time="0.003">
+  <properties/>
+  <testcase name="strictAssetAuditUsesDisjointGroupsWithoutInflatingAdapterCount" classname="app.xingchen.toolbox.features.VoyageBookSourceCatalogTest" time="0.002"/>
+  <testcase name="catalogOnlyReferencesRealIndependentProvidersAndPreservesOldIds" classname="app.xingchen.toolbox.features.VoyageBookSourceCatalogTest" time="0.001"/>
+  <testcase name="auditEvidenceIsCompleteAndHasNoImportedCredentialFieldsOrRules" classname="app.xingchen.toolbox.features.VoyageBookSourceCatalogTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

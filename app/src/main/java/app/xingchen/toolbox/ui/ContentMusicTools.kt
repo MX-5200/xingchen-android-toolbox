@@ -42,6 +42,7 @@ private fun contentMusicItem(song: ContentSong, uri: String): MediaItem = MediaI
 @Composable
 internal fun MusicContent() {
     val context = LocalContext.current
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val application = context.applicationContext
     val store = remember(application) { ContentLibraryStore.get(application) }
     val scope = rememberCoroutineScope()
@@ -187,9 +188,14 @@ internal fun MusicContent() {
         currentSong?.let { song -> item {
             GlassCard(Modifier.fillMaxWidth(), tint = MaterialTheme.colorScheme.secondaryContainer) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(if (buffering) "音频缓冲中" else if (playing) "正在播放" else "已暂停", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    ContentCover(song.cover, song.title, Modifier.size(72.dp))
+                     Text(if (buffering) "音频缓冲中" else if (playing) "正在播放" else "已暂停", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(song.title, style = MaterialTheme.typography.headlineSmall)
                     Text(listOf(song.artist, song.album).filter(String::isNotBlank).joinToString(" · ").ifBlank { "本机音乐" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (song.source == "itunes-preview") {
+                        Text("仅播放原站提供的短试听；完整曲目请前往 Apple 原站。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        TextButton(onClick = { runCatching { uriHandler.openUri("https://music.apple.com/us/song/${song.id}") }.onFailure { playRequest.report("无法打开原站") } }) { Text("前往原站") }
+                    }
                     if (buffering) LinearProgressIndicator(Modifier.fillMaxWidth())
                     Slider(value = if (scrubbing) scrub else position.coerceAtMost(duration.coerceAtLeast(1L)).toFloat(), onValueChange = { scrubbing = true; scrub = it },
                         onValueChangeFinished = { controller?.seekTo(scrub.toLong()); scrubbing = false }, valueRange = 0f..duration.coerceAtLeast(1L).toFloat(), enabled = duration > 0L && connected)
@@ -242,8 +248,9 @@ internal fun MusicContent() {
                 ContentSourceSelector(ContentKind.MUSIC, source) { selected -> request.cancel(false); source = selected; results = null; sourceStatuses = emptyList(); submitted = ""; page = 1 }
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("歌名或歌手") }, singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { search() }))
-                Button(onClick = { search() }, modifier = Modifier.padding(top = 8.dp)) { Text("搜索音乐") }
-                ContentSearchStatuses(sourceStatuses)
+                Button(onClick = { search() }, modifier = Modifier.padding(top = 8.dp), enabled = !request.loading) { Text("搜索音乐") }
+                 if (query.isNotBlank()) TextButton(onClick = { query = ""; submitted = ""; results = null; sourceStatuses = emptyList() }, enabled = !request.loading) { Text("清除搜索") }
+                ContentSearchStatuses(sourceStatuses, enabled = !request.loading) { retry -> source = retry; query = submitted.ifBlank { query }; search() }
             }
             item { ContentLoading(request, "正在搜索音乐…"); ContentError(request) { search() } }
             results?.let { response ->

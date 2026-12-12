@@ -61,6 +61,9 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.xingchen.toolbox.tools.ToolCategory
 
@@ -91,6 +94,12 @@ fun toolIcon(id: String, category: ToolCategory): ImageVector = when (id) {
     "stopwatch" -> Icons.Outlined.Timer
     "scoreboard" -> Icons.Outlined.SportsScore
     "spirit_level" -> Icons.Outlined.ScreenRotation
+    "storage_manager" -> Icons.Outlined.Storage
+    "markdown_editor" -> Icons.Outlined.Description
+    "pdf_text" -> Icons.Outlined.PictureAsPdf
+    "image_metadata" -> Icons.Outlined.PrivacyTip
+    "compass" -> Icons.Outlined.Explore
+    "screen_ruler" -> Icons.Outlined.Straighten
     "device_info" -> Icons.Outlined.PhoneAndroid
     "calculator" -> Icons.Outlined.Calculate
     "percentage" -> Icons.Outlined.Percent
