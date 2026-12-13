@@ -6,12 +6,11 @@
 
 - Android 标准版：`./scripts/build-local.sh :app:testDebugUnitTest :app:assemblePreview :app:lintPreview` 成功。
 - JVM 单元测试：591 通过，0 失败、0 错误、0 跳过。
-- Android Lint：0 错误、66 警告、4 提示。
+- Android Lint：标准版 0 错误、66 警告、4 提示；精简版 0 错误、67 警告、4 提示。
 - 标准 APK：74,042,080 字节；SHA-256 `a8536b8514c271578390ec7b13aec160e8b41b62afd8b7c789d63d3af27318dc`。核验脚本通过版本、签名、Manifest、ABI、ZIP CRC、native ELF 对齐和源码一致性检查。
+- 精简 APK：20,228,010 字节；SHA-256 `0a0ace7e6144c883e330a913127825b1691b67f4a90b54186cd07675fdf360fe`。同一核验脚本通过版本、签名、Manifest、ABI、ZIP CRC、native ELF 对齐和源码一致性检查。
 - PHP 安全测试：20 项通过。AI 请求/响应协议、密钥别名和 SSRF 边界测试通过。项目 PHP 文件语法检查通过。
 - MariaDB 并发测试未运行：当前工作区没有配置隔离测试库 DSN，因此没有连接生产数据库或执行线上写操作。
-
-精简 APK 的构建与独立核验待本记录补充。
 
 ## 线上检查
 
