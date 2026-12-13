@@ -16,8 +16,8 @@ android {
         applicationId = "app.xingchen.toolbox"
         minSdk = 33
         targetSdk = 37
-        versionCode = 8
-        versionName = if (liteBuild) "0.6.1-preview-lite" else "0.6.1-preview"
+        versionCode = 9
+        versionName = if (liteBuild) "0.6.2-preview-lite" else "0.6.2-preview"
         buildConfigField("boolean", "BUNDLED_MEDIA_ENGINE", (!liteBuild).toString())
         // A phone installs only its own ABI; opt in to x86_64 for emulator builds.
         ndk { abiFilters += providers.gradleProperty("xingchen.abis").orNull?.split(',')?.map(String::trim)

@@ -119,7 +119,10 @@ class TempMailService {
     }
 
     private suspend fun <T> safeRequest(block: suspend () -> T): T {
-        try { return block() }
+        try {
+            XingchenBackend.requireOnlineAllowed(XingchenApplication.appContext())
+            return block()
+        }
         catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (safe: TempMailServiceException) { throw safe }
         catch (invalid: IllegalArgumentException) { throw invalid }

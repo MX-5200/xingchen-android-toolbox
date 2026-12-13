@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.xingchen.toolbox.features.AiWireTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-13T06:44:44.334Z" hostname="localhost" time="0.049">
+  <properties/>
+  <testcase name="failedProviderResponseCannotMasqueradeAsAnswer" classname="app.xingchen.toolbox.features.AiWireTest" time="0.03"/>
+  <testcase name="protocolsUseDistinctWireShapesAndNoImplicitStreaming" classname="app.xingchen.toolbox.features.AiWireTest" time="0.005"/>
+  <testcase name="parsersReturnOnlyTextParts" classname="app.xingchen.toolbox.features.AiWireTest" time="0.0"/>
+  <testcase name="endpointsRejectSecretsAndUnsafeSchemes" classname="app.xingchen.toolbox.features.AiWireTest" time="0.001"/>
+  <testcase name="emptyModelOutputCannotBeReportedAsSuccessful" classname="app.xingchen.toolbox.features.AiWireTest" time="0.0"/>
+  <testcase name="contextBudgetCountsUtf8AndKeepsCompleteRecentExchanges" classname="app.xingchen.toolbox.features.AiWireTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

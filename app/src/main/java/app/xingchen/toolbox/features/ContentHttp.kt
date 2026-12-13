@@ -26,7 +26,9 @@ internal object ContentHttp {
     const val USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
     suspend fun get(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 6 * 1024 * 1024,
-                    urlGuard: ((String) -> Unit)? = null): ContentHttpResponse = suspendCancellableCoroutine { pending ->
+                    urlGuard: ((String) -> Unit)? = null): ContentHttpResponse {
+        XingchenBackend.requireOnlineAllowed(XingchenApplication.appContext())
+        return suspendCancellableCoroutine { pending ->
         val active = AtomicReference<HttpURLConnection?>()
         val worker = workers.submit {
             try {
@@ -85,6 +87,7 @@ internal object ContentHttp {
             }
         }
         pending.invokeOnCancellation { active.getAndSet(null)?.disconnect(); worker.cancel(true) }
+        }
     }
 
     suspend fun text(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 6 * 1024 * 1024,

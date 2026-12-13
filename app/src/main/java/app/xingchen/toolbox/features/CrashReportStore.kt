@@ -15,8 +15,14 @@ import java.util.concurrent.atomic.AtomicBoolean
 class XingchenApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        applicationContextRef = applicationContext
         // Diagnostics must never prevent application startup, including missing platform linkage.
         runCatching { CrashReportStore.install(this) }
+    }
+
+    companion object {
+        @Volatile private var applicationContextRef: Context? = null
+        fun appContext(): Context = applicationContextRef ?: error("应用尚未初始化")
     }
 }
 

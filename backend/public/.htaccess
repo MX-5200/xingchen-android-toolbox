@@ -1,0 +1,15 @@
+Options -Indexes
+RewriteEngine On
+
+# Preserve Bearer headers with Apache/FastCGI shared-host configurations.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Require TLS. Configure AutoSSL/Let's Encrypt and DNS before enabling public traffic.
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.php [QSA,L]

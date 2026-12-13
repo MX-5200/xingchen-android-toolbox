@@ -99,6 +99,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -174,6 +175,10 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
     var showStyleDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showLicenseDialog by remember { mutableStateOf(false) }
+    var showAccountDialog by remember { mutableStateOf(false) }
+    var showAiDialog by remember { mutableStateOf(false) }
+    var showNoticesDialog by remember { mutableStateOf(false) }
+    var backendNotices by remember { mutableStateOf(emptyList<app.xingchen.toolbox.features.XingchenNotice>()) }
     val mode = runCatching { XingchenThemeMode.valueOf(themeName) }.getOrDefault(XingchenThemeMode.SYSTEM)
     val uiStyle = XingchenUiStyle.fromPreference(uiStyleId) ?: XingchenUiStyle.LIQUID_GLASS
     val glassEnabled = uiStyle.usesGlass
@@ -190,6 +195,28 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
         val scope = rememberCoroutineScope()
         var pendingCrashReport by remember { mutableStateOf<String?>(null) }
         var historyCrashReport by remember { mutableStateOf<String?>(null) }
+        val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        DisposableEffect(lifecycleOwner) {
+            var refresh: kotlinx.coroutines.Job? = null
+            fun foreground() {
+                refresh?.cancel()
+                refresh = scope.launch {
+                    app.xingchen.toolbox.features.XingchenBackend.event(context, "app_open")
+                    try {
+                        backendNotices = app.xingchen.toolbox.features.XingchenBackend.announcements(context)
+                        showNoticesDialog = backendNotices.isNotEmpty()
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                      catch (_: Exception) { /* Backend availability never blocks local tools. */ }
+                }
+            }
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_START) foreground()
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) refresh?.cancel()
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            if (lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) foreground()
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer); refresh?.cancel() }
+        }
         LaunchedEffect(Unit) {
             withContext(Dispatchers.IO) {
                 runCatching { app.xingchen.toolbox.features.AppStorageManager.trimOldTasks(context) }
@@ -222,6 +249,7 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
             favoriteIds = preferences.favoriteIds()
         }
         fun openTool(id: String) {
+            scope.launch { app.xingchen.toolbox.features.XingchenBackend.event(context, "feature_open") }
             val retained = (listOf(id) + retainedToolIds.filterNot { it == id }).take(8)
             retainedToolIds.filterNot { it in retained }.forEach(toolStates::removeState)
             retainedToolIds = retained
@@ -297,6 +325,9 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
                                 onThemeClick = { showThemeDialog = true },
                                 onPrivacy = { showPrivacyDialog = true },
                                 onLicense = { showLicenseDialog = true },
+                                onAccount = { showAccountDialog = true },
+                                onAi = { showAiDialog = true },
+                                onNotices = { showNoticesDialog = true },
                                 onStorage = { openTool("storage_manager") },
                                  onCrashReports = {
                                      scope.launch {
@@ -373,6 +404,9 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
         }
         }
 
+    if (showAiDialog) AiDialog { showAiDialog = false }
+    if (showAccountDialog) AccountDialog { showAccountDialog = false }
+    if (showNoticesDialog) NoticesDialog(backendNotices) { showNoticesDialog = false }
     if (showStyleDialog) {
         UiStyleDialog(
             current = uiStyle,
@@ -396,7 +430,7 @@ fun XingchenApp(initialToolId: String? = null, requestRevision: Long = 0L) {
     }
     if (showPrivacyDialog) InfoDialog(
         title = "数据与隐私",
-        body = "本机计算、图片处理、文档和个人记录在手机完成，不上传。小说、影视、音乐、视频解析和临时邮箱需要联网，请求直接发往你选择的来源；下载引擎更新会访问 GitHub。邮箱地址及收件内容属于第三方邮箱服务，临时邮箱不适合接收重要账号资料。应用不提供账号登录，不请求全盘存储权限；文件由系统选择器授权。记录、书架、收藏和下载保存在应用私有数据中，卸载会清除，请先导出需要保留的内容。邮件历史在本机使用 Android Keystore 加密；只有点击刷新、收件或开启自动刷新时才向邮箱来源请求。分享、另存和其他外部操作由你主动发起。",
+        body = "本机计算、图片处理、文档和个人记录在手机完成，不上传。小说、影视、音乐、视频解析和临时邮箱需要联网，请求直接发往你选择的来源；下载引擎更新会访问 GitHub。邮箱地址及收件内容属于第三方邮箱服务，临时邮箱不适合接收重要账号资料。联网服务使用邮箱验证码登录；注册登录时服务端记录来源 IP、随机安装标识、应用版本和 Android API 级别用于风控。安装标识不使用 IMEI、广告 ID 或硬件序列号。风险日志按服务端策略保留，统计仅存汇总数量。本机离线工具不需要登录。应用不请求全盘存储权限；文件由系统选择器授权。记录、书架、收藏和下载保存在应用私有数据中，卸载会清除，请先导出需要保留的内容。邮件历史在本机使用 Android Keystore 加密；只有点击刷新、收件或开启自动刷新时才向邮箱来源请求。分享、另存和其他外部操作由你主动发起。",
         onDismiss = { showPrivacyDialog = false }
     )
     if (showLicenseDialog) {
@@ -607,6 +641,9 @@ private fun MineScreen(
     onThemeClick: () -> Unit,
     onPrivacy: () -> Unit,
     onLicense: () -> Unit,
+    onAccount: () -> Unit,
+    onAi: () -> Unit,
+    onNotices: () -> Unit,
     onStorage: () -> Unit,
     onCrashReports: () -> Unit
 ) {
@@ -680,6 +717,9 @@ private fun MineScreen(
         }
         item {
             SettingsCard(Modifier.padding(horizontal = 20.dp)) {
+                SettingsRow(Icons.Outlined.AutoAwesome, "AI 助手", "默认模型、自定义 API、签到与额度", onClick = onAi)
+                SettingsRow(Icons.Outlined.Info, "公告", "查看应用公告", onClick = onNotices)
+                SettingsRow(Icons.Outlined.Shield, "账号与反馈", "邮箱验证登录、注册与意见反馈", onClick = onAccount)
                 SettingsRow(Icons.Outlined.Settings, "储存空间", "查看占用、清理阅读缓存与旧临时结果", onClick = onStorage)
                 HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
                 SettingsRow(Icons.Outlined.Shield, "数据与隐私", "本机处理与联网来源说明", onClick = onPrivacy)

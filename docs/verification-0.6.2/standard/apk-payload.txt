@@ -1,0 +1,14 @@
+classes.dex
+assets/licenses/Backdrop-LICENSE.txt
+assets/licenses/GPL-3.0.txt
+assets/licenses/NOTICE.txt
+assets/licenses/commonmark-LICENSE.txt
+assets/licenses/jsoup-LICENSE
+lib/arm64-v8a/libandroidx.graphics.path.so
+lib/arm64-v8a/libffmpeg.so
+lib/arm64-v8a/libffmpeg.zip.so
+lib/arm64-v8a/libffprobe.so
+lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
+lib/arm64-v8a/libpython.so
+lib/arm64-v8a/libpython.zip.so
+lib/arm64-v8a/libqjs.so

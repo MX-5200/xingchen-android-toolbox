@@ -123,6 +123,7 @@ class VideoDownloadService : Service() {
         work = scope.launch {
             var directory: File? = null
             try {
+                XingchenBackend.requireOnlineAllowed(applicationContext)
                 val id = UUID.randomUUID().toString(); processId = id
                 val root = File(filesDir, "xingchen-downloads").canonicalFile.apply { mkdirs() }
                 val taskDir = File(root, id).canonicalFile

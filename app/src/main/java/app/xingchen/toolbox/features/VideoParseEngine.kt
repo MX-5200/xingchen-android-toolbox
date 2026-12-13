@@ -29,6 +29,7 @@ object VideoParseEngine {
     private var youtubeInitialized = false
 
     suspend fun parse(context: Context, text: String, mode: Mode): ParsedVideo {
+        XingchenBackend.requireOnlineAllowed(context)
         val link = VideoParseCodec.checkedPublicUrl(VideoParseCodec.link(text))
         val config = VideoParserSettings.load(context)
         val names = when (mode) {
@@ -111,6 +112,7 @@ object VideoParseEngine {
     }
 
     suspend fun update(context: Context): String {
+        XingchenBackend.requireOnlineAllowed(context)
         initialize(context)
         return engineStage(context, "YoutubeDL.update") {
             withTimeout(180_000) {

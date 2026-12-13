@@ -59,7 +59,8 @@ internal fun StreamPlayer(url: String, title: String, headers: Map<String, Strin
     val player = remember(url, headers) {
         val http = DefaultHttpDataSource.Factory().setUserAgent(ContentHttp.USER_AGENT).setDefaultRequestProperties(headers)
             .setConnectTimeoutMs(12000).setReadTimeoutMs(20000).setAllowCrossProtocolRedirects(true)
-        ExoPlayer.Builder(application).setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(application, http)))
+        ExoPlayer.Builder(application).setMediaSourceFactory(DefaultMediaSourceFactory(
+            app.xingchen.toolbox.features.accountMediaDataSource(application, DefaultDataSource.Factory(application, http))))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
     }

@@ -21,7 +21,7 @@ class ContentPlaybackService : MediaSessionService() {
         val http = DefaultHttpDataSource.Factory().setUserAgent(ContentHttp.USER_AGENT)
             .setConnectTimeoutMs(12000).setReadTimeoutMs(20000)
             .setDefaultRequestProperties(mapOf("Referer" to "https://music.163.com/"))
-        val dataSource = DefaultDataSource.Factory(this, http)
+        val dataSource = accountMediaDataSource(this, DefaultDataSource.Factory(this, http))
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)

@@ -13,3 +13,6 @@ keystore.properties
 *.aab
 captures/
 .DS_Store
+/backend/config.php
+/backend/vendor/
+/backend/storage/

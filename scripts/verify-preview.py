@@ -15,9 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--lite", action="store_true")
-parser.add_argument("--version", default="0.6.1")
-parser.add_argument("--version-code", type=int, default=8)
-parser.add_argument("--min-tests", type=int, default=585)
+parser.add_argument("--version", default="0.6.2")
+parser.add_argument("--version-code", type=int, default=9)
+parser.add_argument("--min-tests", type=int, default=591)
 parser.add_argument("--abi", default="arm64-v8a")
 parser.add_argument("--apk", type=Path, default=ROOT / "app/build/outputs/apk/preview/app-preview.apk")
 parser.add_argument("--log", type=Path)

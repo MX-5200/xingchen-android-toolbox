@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 internal object VideoParserHttp {
     suspend fun get(input: String, headers: Map<String, String>, maxBytes: Int): Pair<String, String> = coroutineScope {
+        XingchenBackend.requireOnlineAllowed(XingchenApplication.appContext())
         val active = AtomicReference<HttpURLConnection?>()
         val task = async(Dispatchers.IO) {
             var address = input
